@@ -1,0 +1,1181 @@
+{
+ "id": "android-chuyen-sau",
+ "title": "Android chuyên sâu",
+ "heroHtml": "Android<br>chuyên sâu",
+ "eyebrow": "Khoá tự học · 28 tuần · 5 giai đoạn",
+ "description": "Đi từ nền tảng đến Android chuyên sâu, thế mạnh là kết nối thiết bị (BLE, Wi-Fi) và video. Bạn làm hai dự án thật để đưa vào CV: app upload video chịu được mất mạng, và một mini body camera gồm hai điện thoại. Cuối khoá là phần luyện phỏng vấn.",
+ "level": "Nâng cao",
+ "duration": "28 tuần",
+ "tags": [
+  "Kotlin",
+  "Compose",
+  "Bluetooth",
+  "Video",
+  "Android"
+ ],
+ "order": 4,
+ "published": true,
+ "overviewHtml": "<h2>Lộ trình 28 tuần</h2><p>Mỗi tuần khoảng 12 giờ: 3 giờ lý thuyết, 6 giờ code, 2 giờ thuật toán, 1 giờ tiếng Anh. Nếu chỉ có 6 giờ mỗi tuần, tính một tuần thành hai.</p><div class=\"weeks\"><div class=\"week\"><b>Giai đoạn 1: Nền tảng</b><span>Tuần 1–6: Kotlin cơ bản và Git, OOP, SOLID, unit test, Cấu trúc dữ liệu, Hệ điều hành và bộ nhớ, Coroutines, Flow và mạng.</span></div><div class=\"week\"><b>Giai đoạn 2: Android cốt lõi</b><span>Tuần 7–14: Activity, lifecycle, Compose, State, ViewModel, navigation, SQL và Room, Quyền, MediaStore, process death, Kiến trúc và DI, Upload theo phần, Chạy nền, Ôn tập và hoàn thiện.</span></div><div class=\"week\"><b>Giai đoạn 3: Chất lượng</b><span>Tuần 15–17: Test, CI và chia module, Hiệu năng.</span></div><div class=\"week\"><b>Giai đoạn 4: Kết nối và video</b><span>Tuần 18–24: BLE cơ bản, Lệnh BLE, Tự kết nối lại, Wi-Fi và truyền file, CameraX và mã hóa, Live view, Đo và hoàn thiện.</span></div><div class=\"week\"><b>Giai đoạn 5: Ứng tuyển</b><span>Tuần 25–28: System design, Thuật toán bấm giờ, CV và behavioral, Phỏng vấn thử và nộp đơn.</span></div></div><p>Chưa biết nên bắt đầu ở đâu? Làm bài thử trong trang <a href=\"#/c/android-chuyen-sau/cach-hoc\">Cách học khoá này</a>.</p>",
+ "units": [
+  {
+   "id": "t1",
+   "kind": "module",
+   "no": "T1",
+   "title": "Kotlin cơ bản và Git",
+   "blurb": "App chạy được, có trên GitHub kèm README tiếng Anh ngắn",
+   "eyebrow": "Giai đoạn 1: Nền tảng · Tuần 1",
+   "heading": "Kotlin cơ bản và Git",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> App chạy được, có trên GitHub kèm README tiếng Anh ngắn",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<p>Đây là phần quan trọng nhất. Lỗi upload, BLE và UI thường có gốc ở concurrency.</p>\n<h2>Kotlin cần vững</h2>\n<ul><li><b>Null safety:</b> <code>?.</code>, <code>?:</code>, <code>let</code>. Hạn chế <code>!!</code>; nếu dùng thì phải nói được vì sao không thể null.</li><li><b><code>data class</code>, <code>sealed interface</code>, <code>enum</code>:</b> mô hình hóa dữ liệu và trạng thái.</li><li><b>Collection:</b> <code>map</code>, <code>filter</code>, <code>groupBy</code>, <code>associateBy</code>; <code>Sequence</code> khi chuỗi xử lý dài.</li><li><b>Lambda, extension, scope function:</b> dùng khi dễ đọc hơn, không lồng nhiều tầng.</li><li><b>Generics:</b> <code>out</code> cho nơi chỉ trả ra, <code>in</code> cho nơi chỉ nhận vào.</li><li><b>Java:</b> đọc được class, interface, generics, <code>synchronized</code>, <code>Executor</code>.</li></ul>\n<div class=\"code\" data-lang=\"kotlin\"><pre>sealed interface UploadState {\n    data object Waiting : UploadState\n    data class Running(val sent: Long, val total: Long) : UploadState\n    data object Done : UploadState\n    data class Failed(val reason: String, val canRetry: Boolean) : UploadState\n}\n\nfun label(state: UploadState): String = when (state) {\n    UploadState.Waiting -&gt; \"Đang chờ\"\n    is UploadState.Running -&gt; \"${state.sent * 100 / state.total.coerceAtLeast(1)}%\"\n    UploadState.Done -&gt; \"Xong\"\n    is UploadState.Failed -&gt; state.reason\n}</pre></div>\n<p>Sealed type khiến compiler báo lỗi khi <code>when</code> bỏ sót trạng thái, và không cho tồn tại tổ hợp vô lý như \"vừa xong vừa lỗi\".</p>\n<p>Học vừa đủ để dùng, rồi quay lại đào sâu khi dự án cần. Không cần xong cả file này mới bắt đầu Android.</p>\n<h2>Công cụ</h2>\n<ul><li><b>Git:</b> branch, commit nhỏ, rebase, gỡ conflict, <code>git bisect</code> để tìm commit gây lỗi.</li><li><b>Debugger:</b> breakpoint có điều kiện, xem stack và biến, thay cho việc thêm log khắp nơi.</li><li><b>adb:</b> <code>adb devices</code>, <code>adb logcat</code>, <code>adb shell</code>.</li></ul>",
+   "tasks": [
+    {
+     "id": "w01.1",
+     "html": "Cài Android Studio, làm Kotlin Koans phần Introduction và Collections"
+    },
+    {
+     "id": "w01.2",
+     "html": "App dòng lệnh: thêm, xóa, tìm, lọc video theo thời lượng"
+    },
+    {
+     "id": "w01.3",
+     "html": "Dùng sealed type cho kết quả lệnh"
+    },
+    {
+     "id": "w01.algo",
+     "html": "<b>Thuật toán:</b> 1 Two Sum, 121 Best Time to Buy and Sell Stock, 217 Contains Duplicate"
+    },
+    {
+     "id": "w01.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w01.result",
+     "html": "<b>Kết quả cuối tuần:</b> App chạy được, có trên GitHub kèm README tiếng Anh ngắn"
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "kind": "module",
+   "no": "T2",
+   "title": "OOP, SOLID, unit test",
+   "blurb": "Đổi cách lưu mà không sửa phần xử lý lệnh",
+   "eyebrow": "Giai đoạn 1: Nền tảng · Tuần 2",
+   "heading": "OOP, SOLID, unit test",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Đổi cách lưu mà không sửa phần xử lý lệnh",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>OOP và thiết kế</h2>\n<div class=\"table-wrap\"><table><tr><th>Nguyên tắc</th><th>Hiểu ngắn gọn</th></tr><tr><td>Single responsibility</td><td>Một class chỉ có một lý do để thay đổi</td></tr><tr><td>Open/closed</td><td>Thêm hành vi mới mà ít phải sửa code cũ</td></tr><tr><td>Liskov</td><td>Lớp con thay được lớp cha mà không phá kỳ vọng</td></tr><tr><td>Interface segregation</td><td>Interface nhỏ, đúng nhu cầu người dùng nó</td></tr><tr><td>Dependency inversion</td><td>Logic phụ thuộc vào interface, không vào chi tiết</td></tr></table></div>\n<div class=\"code\" data-lang=\"kotlin\"><pre>interface VideoStore { suspend fun save(id: String, bytes: ByteArray) }\n\nclass SaveVideo(private val store: VideoStore) {\n    suspend operator fun invoke(id: String, bytes: ByteArray) {\n        require(bytes.isNotEmpty()) { \"Video rỗng\" }\n        store.save(id, bytes)\n    }\n}</pre></div>\n<p><code>SaveVideo</code> test được bằng một <code>VideoStore</code> giả. Ưu tiên composition hơn kế thừa. Các pattern nên biết trước: Strategy, Observer, Adapter, Factory, State.</p>",
+   "tasks": [
+    {
+     "id": "w02.1",
+     "html": "Tách app tuần 1 thành model, lưu trữ, xử lý lệnh"
+    },
+    {
+     "id": "w02.2",
+     "html": "Lưu dữ liệu sau một interface, có bản file và bản trong bộ nhớ"
+    },
+    {
+     "id": "w02.3",
+     "html": "Viết ít nhất 10 unit test"
+    },
+    {
+     "id": "w02.algo",
+     "html": "<b>Thuật toán:</b> 242 Valid Anagram, 49 Group Anagrams, 125 Valid Palindrome"
+    },
+    {
+     "id": "w02.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w02.result",
+     "html": "<b>Kết quả cuối tuần:</b> Đổi cách lưu mà không sửa phần xử lý lệnh"
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "kind": "module",
+   "no": "T3",
+   "title": "Cấu trúc dữ liệu",
+   "blurb": "LRU cache có test cho ba ca quan trọng",
+   "eyebrow": "Giai đoạn 1: Nền tảng · Tuần 3",
+   "heading": "Cấu trúc dữ liệu",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> LRU cache có test cho ba ca quan trọng",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Cấu trúc dữ liệu và thuật toán</h2>\n<div class=\"table-wrap\"><table><tr><th>Cấu trúc</th><th>Truy cập / tìm</th><th>Thêm / xóa</th><th>Dùng khi</th></tr><tr><td>Array, <code>ArrayList</code></td><td>Theo index O(1), tìm O(n)</td><td>Cuối O(1) khấu hao, giữa O(n)</td><td>Danh sách, duyệt nhiều</td></tr><tr><td><code>HashMap</code></td><td>O(1) trung bình</td><td>O(1) trung bình</td><td>Tra theo khóa, đếm, khử trùng</td></tr><tr><td>Linked list</td><td>O(n)</td><td>O(1) khi đã có node</td><td>LRU cache, hàng đợi</td></tr><tr><td>Stack / queue (<code>ArrayDeque</code>)</td><td>Hai đầu O(1)</td><td>O(1) khấu hao</td><td>Undo, BFS, hàng đợi lệnh BLE</td></tr><tr><td>Cây tìm kiếm cân bằng</td><td>O(log n)</td><td>O(log n)</td><td>Dữ liệu cần thứ tự</td></tr><tr><td>Heap (<code>PriorityQueue</code>)</td><td>Đỉnh O(1)</td><td>O(log n)</td><td>Top K, ưu tiên upload</td></tr></table></div>\n<p><b>Cách làm một bài:</b> nhắc lại đề → hỏi giới hạn đầu vào → nêu cách thô và độ phức tạp → tìm phần tính lặp lại → code → chạy tay với ca biên (rỗng, một phần tử, trùng).</p>\n<h3>Ví dụ: LRU cache</h3>\n<p>Hash map tìm node nhanh, danh sách liên kết đôi giữ thứ tự dùng gần nhất.</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>class LruCache&lt;K, V&gt;(private val capacity: Int) {\n    private class Node&lt;K, V&gt;(val key: K?, var value: V?) {\n        var prev: Node&lt;K, V&gt;? = null\n        var next: Node&lt;K, V&gt;? = null\n    }\n\n    private val map = HashMap&lt;K, Node&lt;K, V&gt;&gt;()\n    private val head = Node&lt;K, V&gt;(null, null) <span class=\"c\">// phía mới dùng</span>\n    private val tail = Node&lt;K, V&gt;(null, null) <span class=\"c\">// phía lâu chưa dùng</span>\n\n    init {\n        require(capacity &gt; 0)\n        head.next = tail\n        tail.prev = head\n    }\n\n    fun get(key: K): V? {\n        val node = map[key] ?: return null\n        unlink(node)\n        addFirst(node)\n        return node.value\n    }\n\n    fun put(key: K, value: V) {\n        map[key]?.let {\n            it.value = value\n            unlink(it)\n            addFirst(it)\n            return\n        }\n        if (map.size == capacity) {\n            val oldest = tail.prev!!\n            unlink(oldest)\n            map.remove(oldest.key)\n        }\n        val node = Node(key, value)\n        map[key] = node\n        addFirst(node)\n    }\n\n    private fun unlink(node: Node&lt;K, V&gt;) {\n        node.prev!!.next = node.next\n        node.next!!.prev = node.prev\n    }\n\n    private fun addFirst(node: Node&lt;K, V&gt;) {\n        node.next = head.next\n        node.prev = head\n        head.next!!.prev = node\n        head.next = node\n    }\n}</pre></div>\n<p><b>Bài tập:</b> viết test cho ba ca: đầy thì loại phần tử lâu chưa dùng, <code>get</code> làm mới thứ tự, <code>put</code> khóa cũ không làm tăng kích thước.</p>",
+   "tasks": [
+    {
+     "id": "w03.1",
+     "html": "Tự viết LRU cache không nhìn mẫu"
+    },
+    {
+     "id": "w03.2",
+     "html": "Viết stack và queue, so sánh với thư viện"
+    },
+    {
+     "id": "w03.3",
+     "html": "Giải thích độ phức tạp bằng tiếng Anh"
+    },
+    {
+     "id": "w03.algo",
+     "html": "<b>Thuật toán:</b> 206 Reverse Linked List, 20 Valid Parentheses, 146 LRU Cache"
+    },
+    {
+     "id": "w03.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w03.result",
+     "html": "<b>Kết quả cuối tuần:</b> LRU cache có test cho ba ca quan trọng"
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "kind": "module",
+   "no": "T4",
+   "title": "Hệ điều hành và bộ nhớ",
+   "blurb": "Repo nhỏ có bản lỗi, bản sửa và giải thích",
+   "eyebrow": "Giai đoạn 1: Nền tảng · Tuần 4",
+   "heading": "Hệ điều hành và bộ nhớ",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Repo nhỏ có bản lỗi, bản sửa và giải thích",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Hệ điều hành</h2>\n<ul><li><b>Process:</b> có vùng nhớ riêng. Mỗi app Android mặc định chạy trong một process, hệ thống có thể kill để lấy bộ nhớ.</li><li><b>Thread:</b> các thread trong một process dùng chung heap, nên có thể tranh nhau dữ liệu.</li><li><b>Race condition:</b> kết quả sai vì phụ thuộc thứ tự chạy. <code>counter++</code> gồm đọc, cộng, ghi, không phải một bước nguyên tử.</li><li><b>Deadlock:</b> A giữ khóa 1 chờ khóa 2, B giữ khóa 2 chờ khóa 1. Cách tránh phổ biến: luôn lấy khóa theo cùng một thứ tự.</li><li><b>IPC:</b> trao đổi giữa các process. Android dùng Binder; bộ đệm transaction khoảng 1 MB cho cả process, nên đừng truyền ảnh hay danh sách lớn qua <code>Intent</code>.</li></ul>\n<div class=\"code\" data-lang=\"kotlin\"><pre>import java.util.concurrent.atomic.AtomicInteger\nimport kotlin.concurrent.thread\n\nfun main() {\n    var unsafe = 0\n    val safe = AtomicInteger()\n    List(10) {\n        thread {\n            repeat(10_000) {\n                unsafe++\n                safe.incrementAndGet()\n            }\n        }\n    }.forEach { it.join() }\n    println(\"unsafe=$unsafe, safe=${safe.get()}\") <span class=\"c\">// unsafe thường nhỏ hơn 100000</span>\n}</pre></div>\n<p><b>Bài tập:</b> tạo deadlock bằng hai <code>ReentrantLock</code>, dùng thread dump để thấy hai thread chờ nhau, rồi sửa bằng thứ tự khóa.</p>\n<h2>JVM và bộ nhớ</h2>\n<ul><li><b>Stack</b> chứa lời gọi hàm và biến cục bộ của từng thread. <b>Heap</b> chứa object, dùng chung.</li><li><b>GC</b> thu hồi object không còn đường tham chiếu từ GC root (thread đang chạy, biến static...).</li><li><b>Leak</b> là object không còn cần nhưng vẫn bị giữ tham chiếu. Singleton giữ <code>Activity</code> sẽ giữ luôn cả cây View của nó.</li><li>Cấp phát nhiều object trong vòng lặp vẽ hoặc xử lý từng khung hình khiến GC chạy thường xuyên và gây giật.</li></ul>\n<p>Android chạy code trên <b>ART</b>, không phải JVM của máy tính, nhưng các khái niệm trên vẫn đúng.</p>",
+   "tasks": [
+    {
+     "id": "w04.1",
+     "html": "Tạo race condition, sửa bằng hai cách"
+    },
+    {
+     "id": "w04.2",
+     "html": "Tạo deadlock, đọc thread dump, sửa"
+    },
+    {
+     "id": "w04.3",
+     "html": "Vẽ stack và heap cho một đoạn code nhỏ"
+    },
+    {
+     "id": "w04.algo",
+     "html": "<b>Thuật toán:</b> 141 Linked List Cycle, 21 Merge Two Sorted Lists, 155 Min Stack"
+    },
+    {
+     "id": "w04.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w04.result",
+     "html": "<b>Kết quả cuối tuần:</b> Repo nhỏ có bản lỗi, bản sửa và giải thích"
+    }
+   ]
+  },
+  {
+   "id": "t5",
+   "kind": "module",
+   "no": "T5",
+   "title": "Coroutines",
+   "blurb": "Trình tải giả lập hủy được, có test",
+   "eyebrow": "Giai đoạn 1: Nền tảng · Tuần 5",
+   "heading": "Coroutines",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Trình tải giả lập hủy được, có test",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Coroutines</h2>\n<p><b>Coroutine</b> là việc có thể tạm dừng mà không chiếm thread. <b>Structured concurrency</b> nghĩa là coroutine con thuộc về một scope: scope bị hủy thì con bị hủy, và scope chờ các con xong.</p>\n<div class=\"table-wrap\"><table><tr><th>Khái niệm</th><th>Cần nhớ</th></tr><tr><td><code>launch</code></td><td>Chạy việc không trả kết quả, trả về <code>Job</code></td></tr><tr><td><code>async</code></td><td>Chạy song song, lấy kết quả bằng <code>await</code></td></tr><tr><td><code>coroutineScope</code></td><td>Một con lỗi thì hủy các con còn lại</td></tr><tr><td><code>supervisorScope</code></td><td>Một con lỗi không hủy các con khác</td></tr><tr><td><code>Dispatchers.Main</code></td><td>Cập nhật UI</td></tr><tr><td><code>Dispatchers.IO</code></td><td>Gọi blocking I/O</td></tr><tr><td><code>Dispatchers.Default</code></td><td>Tính toán nặng CPU</td></tr></table></div>\n<h3>Cancellation là hợp tác</h3>\n<p>Coroutine chỉ dừng ở điểm suspend có kiểm tra hủy, hoặc khi bạn tự kiểm tra. Vòng lặp tính toán dài cần <code>ensureActive()</code>.</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>suspend fun sha256(file: File): String = withContext(Dispatchers.IO) {\n    val digest = MessageDigest.getInstance(\"SHA-256\")\n    file.inputStream().use { input -&gt;\n        val buffer = ByteArray(64 * 1024)\n        while (true) {\n            ensureActive()\n            val read = input.read(buffer)\n            if (read == -1) break\n            digest.update(buffer, 0, read)\n        }\n    }\n    digest.digest().joinToString(\"\") { \"%02x\".format(it) }\n}</pre></div>\n<h3>Lỗi kinh điển: nuốt CancellationException</h3>\n<div class=\"code\" data-lang=\"kotlin\"><pre><span class=\"c\">// SAI: người dùng bấm hủy nhưng code phía sau vẫn chạy tiếp</span>\nsuspend fun wrong(block: suspend () -&gt; Unit): Result&lt;Unit&gt; =\n    try { block(); Result.success(Unit) }\n    catch (e: Exception) { Result.failure(e) }\n\n<span class=\"c\">// ĐÚNG</span>\nsuspend fun right(block: suspend () -&gt; Unit): Result&lt;Unit&gt; =\n    try { block(); Result.success(Unit) }\n    catch (e: CancellationException) { throw e }\n    catch (e: IOException) { Result.failure(e) }</pre></div>\n<p>Test chứng minh:</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>@Test\nfun cancelIsNotSwallowed() = runTest {\n    var continued = false\n    val job = launch {\n        right { awaitCancellation() }\n        continued = true\n    }\n    runCurrent()\n    job.cancelAndJoin()\n    assertFalse(continued) <span class=\"c\">// đổi sang wrong() thì test thất bại</span>\n}</pre></div>\n<ul><li><code>runCatching</code> cũng bắt <code>CancellationException</code>, nên cẩn thận khi dùng quanh hàm suspend.</li><li><code>withTimeout</code> ném <code>TimeoutCancellationException</code>, là lớp con của <code>CancellationException</code>. Muốn coi timeout là lỗi thường thì dùng <code>withTimeoutOrNull</code> và xử lý <code>null</code>.</li><li>Dọn dẹp cần suspend trong <code>finally</code> thì bọc bằng <code>withContext(NonCancellable)</code>, và giữ thật ngắn.</li></ul>\n<h3>Bảo vệ dữ liệu dùng chung</h3>\n<ul><li><code>Mutex</code> cho đoạn cần độc quyền và có suspend. <code>Mutex</code> không reentrant: khóa lại bên trong chính nó sẽ treo.</li><li><code>MutableStateFlow.update { }</code> để cập nhật trạng thái nguyên tử.</li><li>Hoặc để một coroutine sở hữu dữ liệu, nơi khác gửi lệnh qua <code>Channel</code>.</li></ul>",
+   "tasks": [
+    {
+     "id": "w05.1",
+     "html": "Tải 20 file giả, tối đa 3 file cùng lúc"
+    },
+    {
+     "id": "w05.2",
+     "html": "Hủy từng file và hủy tất cả"
+    },
+    {
+     "id": "w05.3",
+     "html": "Viết test chứng minh không nuốt CancellationException"
+    },
+    {
+     "id": "w05.algo",
+     "html": "<b>Thuật toán:</b> 704 Binary Search, 33 Search in Rotated Sorted Array, 875 Koko Eating Bananas"
+    },
+    {
+     "id": "w05.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w05.result",
+     "html": "<b>Kết quả cuối tuần:</b> Trình tải giả lập hủy được, có test"
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "kind": "module",
+   "no": "T6",
+   "title": "Flow và mạng",
+   "blurb": "Trình tải file thật chịu được mất mạng",
+   "eyebrow": "Giai đoạn 1: Nền tảng · Tuần 6",
+   "heading": "Flow và mạng",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Trình tải file thật chịu được mất mạng",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Flow</h2>\n<div class=\"table-wrap\"><table><tr><th></th><th><code>Flow</code></th><th><code>StateFlow</code></th><th><code>SharedFlow</code></th></tr><tr><td>Kiểu</td><td>Lạnh: chạy khi có người collect</td><td>Nóng, luôn có giá trị hiện tại</td><td>Nóng, phát cho nhiều người nghe</td></tr><tr><td>Dùng cho</td><td>Truy vấn, luồng dữ liệu</td><td>Trạng thái UI</td><td>Sự kiện, tín hiệu</td></tr><tr><td>Lưu ý</td><td>Mỗi collector có thể chạy lại nguồn</td><td>Bỏ giá trị trùng, có thể bỏ qua giá trị trung gian</td><td>Không có người nghe và replay = 0 thì sự kiện bị mất</td></tr></table></div>\n<ul><li><code>map</code>, <code>filter</code>, <code>combine</code>: biến đổi và ghép.</li><li><code>flatMapLatest</code>: có giá trị mới thì hủy việc cũ, hợp với ô tìm kiếm.</li><li><code>flowOn</code>: đổi dispatcher cho phần <b>phía trên</b> nó.</li><li><code>catch</code>: chỉ bắt lỗi từ phía trên.</li><li><code>callbackFlow</code>: biến callback thành Flow. Luôn hủy đăng ký trong <code>awaitClose</code>.</li></ul>\n<div class=\"code\" data-lang=\"kotlin\"><pre>fun ConnectivityManager.onlineFlow(): Flow&lt;Boolean&gt; = callbackFlow {\n    val callback = object : ConnectivityManager.NetworkCallback() {\n        override fun onAvailable(network: Network) { trySend(true) }\n        override fun onLost(network: Network) { trySend(false) }\n    }\n    trySend(activeNetwork != null)\n    registerDefaultNetworkCallback(callback)\n    awaitClose { unregisterNetworkCallback(callback) }\n}.distinctUntilChanged()</pre></div>\n<p><code>onAvailable</code> không đảm bảo Internet dùng được. App vẫn phải xử lý request thất bại.</p>\n<h2>Mạng</h2>\n<p>Khi app gọi <code>https://api.example.com/videos</code>:</p>\n<ol><li><b>DNS</b> đổi tên miền thành IP.</li><li><b>TCP</b> bắt tay, tạo kết nối đáng tin cậy và có thứ tự. (HTTP/3 dùng QUIC trên UDP thay cho bước này.)</li><li><b>TLS</b> kiểm tra chứng chỉ, thống nhất khóa và mã hóa dữ liệu.</li><li><b>HTTP</b> gửi request: method, header, body.</li><li>Server trả status, header, body. Kết nối thường được giữ để dùng lại.</li></ol>\n<div class=\"table-wrap\"><table><tr><th></th><th>TCP</th><th>UDP</th></tr><tr><td>Đảm bảo</td><td>Đúng thứ tự, gửi lại khi mất</td><td>Không đảm bảo</td></tr><tr><td>Hợp với</td><td>Upload, tải file, API</td><td>Live video cần độ trễ thấp</td></tr></table></div>\n<p><b>Retry đúng cách:</b></p>\n<ul><li>Retry khi timeout, mất mạng, 429 và phần lớn lỗi 5xx. Không retry mù với 400, 401, 403.</li><li>Dùng exponential backoff kèm jitter để các máy không cùng gọi lại một lúc.</li><li>Request phải <b>idempotent</b>: gửi hai lần không tạo hai kết quả. Khi tạo dữ liệu, gửi kèm một khóa duy nhất do client sinh.</li></ul>",
+   "tasks": [
+    {
+     "id": "w06.1",
+     "html": "Tải file thật qua HTTPS, có timeout"
+    },
+    {
+     "id": "w06.2",
+     "html": "Retry có backoff và jitter, test bằng thời gian ảo"
+    },
+    {
+     "id": "w06.3",
+     "html": "Phát tiến độ bằng Flow"
+    },
+    {
+     "id": "w06.algo",
+     "html": "<b>Thuật toán:</b> 3 Longest Substring Without Repeating Characters, 11 Container With Most Water, 15 3Sum"
+    },
+    {
+     "id": "w06.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w06.result",
+     "html": "<b>Kết quả cuối tuần:</b> Trình tải file thật chịu được mất mạng"
+    }
+   ]
+  },
+  {
+   "id": "t7",
+   "kind": "module",
+   "no": "T7",
+   "title": "Activity, lifecycle, Compose",
+   "blurb": "Danh sách chạy trên điện thoại thật",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 7",
+   "heading": "Activity, lifecycle, Compose",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Danh sách chạy trên điện thoại thật",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>App chạy như thế nào</h2>\n<ul><li>Hệ thống tạo process, chạy <code>Application</code>, rồi mở component: <code>Activity</code>, <code>Service</code>, <code>BroadcastReceiver</code>, <code>ContentProvider</code>.</li><li><b>Main thread</b> xử lý lần lượt các message từ <code>Looper</code>: chạm, vẽ, callback lifecycle. Một message chạy lâu sẽ chặn tất cả.</li><li>Màn hình 60 Hz có khoảng 16,7 ms cho mỗi khung hình, 120 Hz khoảng 8,3 ms.</li><li><b>ANR</b> xảy ra khi app không phản hồi, ví dụ không xử lý thao tác chạm trong 5 giây.</li></ul>\n<h2>Lifecycle</h2>\n<div class=\"table-wrap\"><table><tr><th>Callback</th><th>Ý nghĩa</th><th>Nên làm</th></tr><tr><td><code>onCreate</code></td><td>Tạo màn hình</td><td>Dựng UI, lấy ViewModel</td></tr><tr><td><code>onStart</code> / <code>onStop</code></td><td>Hiện / không còn hiện</td><td>Bắt đầu / dừng việc chỉ cần khi nhìn thấy</td></tr><tr><td><code>onResume</code> / <code>onPause</code></td><td>Có / mất focus</td><td>Tài nguyên cần độc quyền; <code>onPause</code> phải nhanh</td></tr><tr><td><code>onDestroy</code></td><td>Bị hủy</td><td>Dọn dẹp, nhưng không chắc luôn được gọi khi process bị kill</td></tr></table></div>\n<h3>Ba tình huống hay nhầm</h3>\n<div class=\"table-wrap\"><table><tr><th>Tình huống</th><th>ViewModel</th><th><code>SavedStateHandle</code>, <code>rememberSaveable</code></th><th>Room, file</th></tr><tr><td>Xoay màn hình</td><td>Còn</td><td>Còn</td><td>Còn</td></tr><tr><td>Hệ thống kill process ở nền</td><td><b>Mất</b></td><td>Còn</td><td>Còn</td></tr><tr><td>Người dùng vuốt bỏ khỏi Recents</td><td>Mất</td><td>Mất</td><td>Còn</td></tr></table></div>\n<p><b>Nguyên tắc:</b> saved state chỉ giữ ID và lựa chọn nhỏ (từ khóa, video đang mở). Dữ liệu thật nằm ở Room hoặc file.</p>\n<h3>Cách thử process death</h3>\n<ol><li>Mở app, vào màn hình chi tiết, nhập gì đó.</li><li>Bấm Home để app xuống nền.</li><li>Chạy lệnh dưới, thay tên package của bạn.</li><li>Mở lại từ Recents: phải về đúng màn hình và dữ liệu.</li></ol>\n<div class=\"code\" data-lang=\"bash\"><pre>adb shell am kill com.example.videoupload</pre></div>\n<p>Đừng dùng <code>force-stop</code> cho bài thử này, vì nó dừng hẳn app và không mô phỏng việc hệ thống thu hồi bộ nhớ.</p>\n<h2>Compose</h2>\n<p>UI là hàm của trạng thái: trạng thái đổi thì Compose chạy lại các hàm bị ảnh hưởng (<b>recomposition</b>).</p>\n<ul><li>Composable có thể chạy lại nhiều lần, theo thứ tự khác, hoặc bị bỏ qua. Vì vậy <b>không gọi mạng hay ghi dữ liệu trực tiếp trong thân composable</b>.</li><li><b><code>remember</code></b> giữ giá trị qua recomposition. <b><code>rememberSaveable</code></b> giữ thêm qua xoay màn hình và process death.</li><li><b>State hoisting:</b> đưa trạng thái lên trên, truyền giá trị xuống và sự kiện lên. Composable không giữ trạng thái dễ test và preview.</li><li><b><code>LazyColumn</code>:</b> luôn đặt <code>key</code> ổn định, để item không mất trạng thái khi danh sách thay đổi.</li></ul>\n<div class=\"table-wrap\"><table><tr><th>Side effect</th><th>Dùng khi</th></tr><tr><td><code>LaunchedEffect(key)</code></td><td>Chạy coroutine theo vòng đời composable, chạy lại khi key đổi</td></tr><tr><td><code>DisposableEffect(key)</code></td><td>Đăng ký listener và cần hủy đăng ký</td></tr><tr><td><code>rememberCoroutineScope</code></td><td>Chạy coroutine từ sự kiện như bấm nút</td></tr><tr><td><code>derivedStateOf</code></td><td>Nguồn đổi rất thường xuyên nhưng kết quả ít đổi</td></tr></table></div>\n<p><b>View cũ:</b> vẫn cần đọc được XML, <code>RecyclerView</code>, Fragment, và nhúng View bằng <code>AndroidView</code>, vì nhiều app lớn còn dùng.</p>",
+   "tasks": [
+    {
+     "id": "w07.1",
+     "html": "Log mọi callback và giải thích thứ tự"
+    },
+    {
+     "id": "w07.2",
+     "html": "Màn hình danh sách video giả"
+    },
+    {
+     "id": "w07.3",
+     "html": "Tách composable không giữ trạng thái, có preview"
+    },
+    {
+     "id": "w07.algo",
+     "html": "<b>Thuật toán:</b> 104 Maximum Depth of Binary Tree, 226 Invert Binary Tree, 102 Level Order Traversal"
+    },
+    {
+     "id": "w07.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w07.result",
+     "html": "<b>Kết quả cuối tuần:</b> Danh sách chạy trên điện thoại thật"
+    }
+   ]
+  },
+  {
+   "id": "t8",
+   "kind": "module",
+   "no": "T8",
+   "title": "State, ViewModel, navigation",
+   "blurb": "Xoay màn hình không mất trạng thái",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 8",
+   "heading": "State, ViewModel, navigation",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Xoay màn hình không mất trạng thái",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<div class=\"note tip\"><b>Đọc lại</b><ul><li><a href=\"#/c/android-chuyen-sau/t7\">Compose</a> (Tuần 7)</li></ul></div><h2>MVVM và luồng dữ liệu một chiều</h2>\n<div class=\"code\" data-lang=\"text\"><pre>UI --sự kiện--&gt; ViewModel --gọi--&gt; Repository --&gt; Room / API / BLE\nUI &lt;--UiState-- ViewModel &lt;--Flow-- Repository</pre></div>\n<div class=\"code\" data-lang=\"kotlin\"><pre>data class UploadItemUi(val id: String, val percent: Int, val status: UploadStatus)\n\nsealed interface UploadListUiState {\n    data object Loading : UploadListUiState\n    data class Content(val items: List&lt;UploadItemUi&gt;) : UploadListUiState\n}\n\ninterface UploadRepository {\n    fun observeUploads(): Flow&lt;List&lt;UploadEntity&gt;&gt;\n    suspend fun retry(id: String)\n}\n\nclass UploadListViewModel(private val repository: UploadRepository) : ViewModel() {\n    val uiState: StateFlow&lt;UploadListUiState&gt; = repository.observeUploads()\n        .map { list -&gt; UploadListUiState.Content(list.map { it.toUi() }) }\n        .stateIn(\n            scope = viewModelScope,\n            started = SharingStarted.WhileSubscribed(5_000),\n            initialValue = UploadListUiState.Loading,\n        )\n\n    fun onRetry(id: String) {\n        viewModelScope.launch { repository.retry(id) }\n    }\n}\n\nprivate fun UploadEntity.toUi() = UploadItemUi(\n    id = id,\n    percent = if (totalBytes == 0L) 0 else (sentBytes * 100 / totalBytes).toInt(),\n    status = status,\n)</pre></div>\n<div class=\"code\" data-lang=\"kotlin\"><pre>@Composable\nfun UploadListRoute(viewModel: UploadListViewModel) {\n    val state by viewModel.uiState.collectAsStateWithLifecycle()\n    UploadListScreen(state = state, onRetry = viewModel::onRetry)\n}\n\n@Composable\nfun UploadListScreen(state: UploadListUiState, onRetry: (String) -&gt; Unit) {\n    when (state) {\n        UploadListUiState.Loading -&gt; CircularProgressIndicator()\n        is UploadListUiState.Content -&gt; LazyColumn {\n            items(state.items, key = { it.id }) { item -&gt;\n                Row {\n                    Text(\"${item.id}: ${item.percent}%\")\n                    if (item.status == UploadStatus.FAILED) {\n                        Button(onClick = { onRetry(item.id) }) { Text(\"Thử lại\") }\n                    }\n                }\n            }\n        }\n    }\n}</pre></div>\n<ul><li><code>WhileSubscribed(5_000)</code> giữ luồng qua lúc xoay màn hình, nhưng dừng khi app xuống nền lâu.</li><li><code>collectAsStateWithLifecycle</code> ngừng collect khi màn hình không hiển thị.</li></ul>\n<h3>MVVM hay MVI</h3>\n<div class=\"table-wrap\"><table><tr><th></th><th>MVVM</th><th>MVI</th></tr><tr><td>Đầu vào</td><td>Nhiều hàm trên ViewModel</td><td>Một kiểu <code>Intent</code>/<code>Action</code></td></tr><tr><td>Trạng thái</td><td>Một hoặc nhiều StateFlow</td><td>Một state, đổi qua reducer</td></tr><tr><td>Hợp với</td><td>Đa số màn hình</td><td>Màn hình nhiều trạng thái như ghép nối BLE, live view</td></tr><tr><td>Giá phải trả</td><td>Dễ phân tán trạng thái</td><td>Nhiều code khung hơn</td></tr></table></div>",
+   "tasks": [
+    {
+     "id": "w08.1",
+     "html": "Thêm màn hình chi tiết và điều hướng"
+    },
+    {
+     "id": "w08.2",
+     "html": "Đưa trạng thái vào ViewModel"
+    },
+    {
+     "id": "w08.3",
+     "html": "Dùng collectAsStateWithLifecycle"
+    },
+    {
+     "id": "w08.algo",
+     "html": "<b>Thuật toán:</b> 98 Validate BST, 235 LCA of a BST, 230 Kth Smallest in a BST"
+    },
+    {
+     "id": "w08.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w08.result",
+     "html": "<b>Kết quả cuối tuần:</b> Xoay màn hình không mất trạng thái"
+    }
+   ]
+  },
+  {
+   "id": "t9",
+   "kind": "module",
+   "no": "T9",
+   "title": "SQL và Room",
+   "blurb": "Danh sách còn nguyên sau khi mở lại app",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 9",
+   "heading": "SQL và Room",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Danh sách còn nguyên sau khi mở lại app",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>SQL</h2>\n<div class=\"code\" data-lang=\"sql\"><pre>CREATE TABLE video (\n  id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  created_at INTEGER NOT NULL\n);\nCREATE TABLE upload (\n  video_id TEXT PRIMARY KEY REFERENCES video(id) ON DELETE CASCADE,\n  state TEXT NOT NULL,\n  uploaded_bytes INTEGER NOT NULL DEFAULT 0\n);\nCREATE INDEX idx_upload_state ON upload(state);\n\nSELECT v.id, v.title, u.uploaded_bytes\nFROM video v JOIN upload u ON u.video_id = v.id\nWHERE u.state = 'PENDING'\nORDER BY v.created_at;</pre></div>\n<ul><li><b>Index</b> giúp đọc nhanh nhưng làm ghi chậm hơn và tốn chỗ. Đánh cho cột hay lọc, join, sắp xếp; kiểm tra bằng <code>EXPLAIN QUERY PLAN</code>.</li><li><b>Transaction</b> đảm bảo các thay đổi cùng thành công hoặc cùng thất bại.</li></ul>\n<h2>Room</h2>\n<div class=\"code\" data-lang=\"kotlin\"><pre>enum class UploadStatus { PENDING, RUNNING, DONE, FAILED }\n\n@Entity(tableName = \"upload\", indices = [Index(\"status\")])\ndata class UploadEntity(\n    @PrimaryKey val id: String,\n    val uri: String,\n    val totalBytes: Long,\n    val sentBytes: Long = 0,\n    val sessionId: String? = null,\n    val status: UploadStatus = UploadStatus.PENDING,\n)\n\n@Dao\ninterface UploadDao {\n    @Query(\"SELECT * FROM upload ORDER BY id\")\n    fun observeAll(): Flow&lt;List&lt;UploadEntity&gt;&gt;\n\n    @Upsert\n    suspend fun upsert(item: UploadEntity)\n\n    @Query(\"UPDATE upload SET sentBytes = :sent WHERE id = :id\")\n    suspend fun updateProgress(id: String, sent: Long)\n}</pre></div>\n<ul><li>UI quan sát Room qua <code>Flow</code>. Worker ghi tiến độ vào Room. Hai bên không gọi trực tiếp nhau, nên app bị kill cũng không mất trạng thái.</li><li>Đổi schema phải có <b>migration</b> và test migration. Đừng xóa dữ liệu người dùng để né việc này.</li><li>Đừng ghi tiến độ cho từng gói nhỏ; ghi sau mỗi phần upload xong.</li></ul>",
+   "tasks": [
+    {
+     "id": "w09.1",
+     "html": "Tạo bảng video và upload"
+    },
+    {
+     "id": "w09.2",
+     "html": "UI quan sát Room bằng Flow"
+    },
+    {
+     "id": "w09.3",
+     "html": "Đổi schema, viết và test migration"
+    },
+    {
+     "id": "w09.algo",
+     "html": "<b>Thuật toán:</b> 200 Number of Islands, 133 Clone Graph, 207 Course Schedule"
+    },
+    {
+     "id": "w09.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w09.result",
+     "html": "<b>Kết quả cuối tuần:</b> Danh sách còn nguyên sau khi mở lại app"
+    }
+   ]
+  },
+  {
+   "id": "t10",
+   "kind": "module",
+   "no": "T10",
+   "title": "Quyền, MediaStore, process death",
+   "blurb": "Kill ở nền, mở lại đúng màn hình và dữ liệu",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 10",
+   "heading": "Quyền, MediaStore, process death",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Kill ở nền, mở lại đúng màn hình và dữ liệu",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<div class=\"note tip\"><b>Đọc lại</b><ul><li><a href=\"#/c/android-chuyen-sau/t7\">Lifecycle</a> (Tuần 7)</li></ul></div><h2>Quyền</h2>\n<ul><li>Chỉ xin khi người dùng dùng tới tính năng, và giải thích trước nếu lý do chưa rõ.</li><li>Bị từ chối thì app vẫn dùng được các phần khác.</li><li>Người dùng có thể thu hồi quyền bất cứ lúc nào, nên kiểm tra lại mỗi lần dùng.</li><li><b>Chọn vài video:</b> Photo Picker, không cần quyền đọc bộ nhớ.</li><li><b>Hiện toàn bộ video trong máy:</b> <code>READ_MEDIA_VIDEO</code> từ Android 13. Từ Android 14 người dùng có thể chỉ cấp quyền một số file, app phải xử lý trường hợp này.</li></ul>\n<p>Dự án 1 nên bắt đầu bằng Photo Picker, sau đó thêm MediaStore để học về quyền.</p>",
+   "tasks": [
+    {
+     "id": "w10.1",
+     "html": "Chọn video bằng Photo Picker"
+    },
+    {
+     "id": "w10.2",
+     "html": "Đọc MediaStore, xử lý từ chối và cấp một phần"
+    },
+    {
+     "id": "w10.3",
+     "html": "Thử process death bằng adb"
+    },
+    {
+     "id": "w10.algo",
+     "html": "<b>Thuật toán:</b> 215 Kth Largest Element, 347 Top K Frequent Elements, 23 Merge k Sorted Lists"
+    },
+    {
+     "id": "w10.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w10.result",
+     "html": "<b>Kết quả cuối tuần:</b> Kill ở nền, mở lại đúng màn hình và dữ liệu"
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "kind": "module",
+   "no": "T11",
+   "title": "Kiến trúc và DI",
+   "blurb": "Chạy bằng dữ liệu giả mà không sửa UI hay ViewModel",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 11",
+   "heading": "Kiến trúc và DI",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Chạy bằng dữ liệu giả mà không sửa UI hay ViewModel",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<div class=\"note tip\"><b>Đọc lại</b><ul><li><a href=\"#/c/android-chuyen-sau/t8\">MVVM và luồng dữ liệu một chiều</a> (Tuần 8)</li></ul></div><h2>Các tầng</h2>\n<ul><li><b>UI:</b> hiển thị và nhận thao tác.</li><li><b>Domain (tùy chọn):</b> quy tắc nghiệp vụ dùng lại ở nhiều nơi. Đừng tạo use case chỉ để gọi thẳng repository.</li><li><b>Data:</b> repository quyết định lấy từ đâu, che giấu Room, HTTP, BLE.</li></ul>\n<p><b>Single source of truth:</b> mỗi dữ liệu có một nơi quyết định giá trị đúng. App offline-first thường ghi kết quả API vào Room, UI chỉ đọc Room.</p>\n<h2>Dependency injection</h2>\n<p>DI nghĩa là class nhận phụ thuộc từ bên ngoài. Hãy tự truyền qua constructor trước để hiểu, rồi mới dùng Hilt.</p>\n<ul><li>Inject cả <b>dispatcher</b> và <b>đồng hồ</b> để test điều khiển được thời gian.</li><li>Chọn scope ngắn nhất đủ dùng. Để mọi thứ là singleton sẽ giữ bộ nhớ và chia sẻ trạng thái ngoài ý muốn.</li></ul>",
+   "tasks": [
+    {
+     "id": "w11.1",
+     "html": "Tách tầng UI và data"
+    },
+    {
+     "id": "w11.2",
+     "html": "Tự truyền phụ thuộc, sau đó chuyển sang Hilt"
+    },
+    {
+     "id": "w11.3",
+     "html": "Viết fake repository và test ViewModel"
+    },
+    {
+     "id": "w11.algo",
+     "html": "<b>Thuật toán:</b> 57 Insert Interval, 56 Merge Intervals, 435 Non-overlapping Intervals"
+    },
+    {
+     "id": "w11.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w11.result",
+     "html": "<b>Kết quả cuối tuần:</b> Chạy bằng dữ liệu giả mà không sửa UI hay ViewModel"
+    }
+   ]
+  },
+  {
+   "id": "t12",
+   "kind": "module",
+   "no": "T12",
+   "title": "Upload theo phần",
+   "blurb": "Upload đúng một file 500 MB",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 12",
+   "heading": "Upload theo phần",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Upload đúng một file 500 MB",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<div class=\"note tip\"><b>Đọc lại</b><ul><li><a href=\"#/c/android-chuyen-sau/du-an\">Hai dự án</a> (dự án 1)</li></ul></div><h2>Upload có resume</h2>\n<ol><li>Client tạo phiên upload, gửi kích thước và SHA-256. Server trả <code>sessionId</code>.</li><li>Lưu <code>sessionId</code> vào Room <b>trước khi</b> gửi dữ liệu.</li><li>Hỏi server đã nhận tới byte nào. <b>Server là nguồn đúng</b>, không phải số lưu ở client.</li><li>Gửi từng phần kèm offset. Server chỉ nhận khi offset khớp.</li><li>Mất mạng thì quay lại bước 3.</li><li>Gửi yêu cầu hoàn tất. Server kiểm tra hash rồi mới báo xong.</li></ol>\n<p><b>Vì sao phải hỏi server:</b> phần cuối có thể đã tới nơi nhưng phản hồi bị mất. Tin số ở client sẽ gửi trùng.</p>\n<p>Chi tiết API nằm trong <a href=\"#/c/android-chuyen-sau/du-an\">trang Hai dự án</a>.</p>",
+   "tasks": [
+    {
+     "id": "w12.1",
+     "html": "Viết server giả đủ bốn API"
+    },
+    {
+     "id": "w12.2",
+     "html": "Upload từng phần theo offset của server"
+    },
+    {
+     "id": "w12.3",
+     "html": "Kiểm tra SHA-256 khi hoàn tất"
+    },
+    {
+     "id": "w12.algo",
+     "html": "<b>Thuật toán:</b> 70 Climbing Stairs, 198 House Robber, 322 Coin Change"
+    },
+    {
+     "id": "w12.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w12.result",
+     "html": "<b>Kết quả cuối tuần:</b> Upload đúng một file 500 MB"
+    }
+   ]
+  },
+  {
+   "id": "t13",
+   "kind": "module",
+   "no": "T13",
+   "title": "Chạy nền",
+   "blurb": "Upload tiếp tục sau cả ba tình huống",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 13",
+   "heading": "Chạy nền",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Upload tiếp tục sau cả ba tình huống",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Chạy nền: chọn công cụ nào</h2>\n<div class=\"table-wrap\"><table><tr><th>Nhu cầu</th><th>Dùng</th></tr><tr><td>Chỉ cần khi màn hình còn mở</td><td>Coroutine trong <code>viewModelScope</code></td></tr><tr><td>Phải hoàn thành dù app đóng, có thể hoãn</td><td><b>WorkManager</b></td></tr><tr><td>Người dùng bấm upload file lớn, cần chạy ngay và thấy tiến độ</td><td>User-initiated data transfer job (Android 14+), hoặc WorkManager với foreground</td></tr><tr><td>Đang làm việc người dùng nhận biết, như giữ kết nối camera</td><td>Foreground service đúng loại</td></tr></table></div>\n<p><b>Giới hạn cần biết:</b></p>\n<ul><li>App ở nền bị hạn chế khởi động foreground service. Android 14 trở lên yêu cầu khai báo loại service và quyền tương ứng.</li><li>Từ Android 15, với app target API 35, loại <code>dataSync</code> có tổng thời gian 6 giờ trong 24 giờ. Đếm lại khi người dùng đưa app lên foreground. Khi hết giờ, <code>Service.onTimeout</code> được gọi và service phải tự dừng.</li><li>User-initiated data transfer job phải được lên lịch khi app đang hiển thị (hoặc ở trạng thái được phép mở Activity), cần quyền <code>RUN_USER_INITIATED_JOBS</code> và phải có notification.</li></ul>\n<h3>Worker upload</h3>\n<div class=\"code\" data-lang=\"kotlin\"><pre>class UploadWorker(\n    context: Context,\n    params: WorkerParameters,\n    private val uploader: Uploader, <span class=\"c\">// inject qua WorkerFactory</span>\n) : CoroutineWorker(context, params) {\n\n    override suspend fun doWork(): Result {\n        val id = inputData.getString(\"id\") ?: return Result.failure()\n        return try {\n            uploader.resume(id)\n            Result.success()\n        } catch (e: CancellationException) {\n            throw e\n        } catch (e: IOException) {\n            if (runAttemptCount &lt; 5) Result.retry() else Result.failure()\n        }\n    }\n}\n\nfun enqueueUpload(workManager: WorkManager, id: String) {\n    val request = OneTimeWorkRequestBuilder&lt;UploadWorker&gt;()\n        .setInputData(workDataOf(\"id\" to id))\n        .setConstraints(\n            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()\n        )\n        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)\n        .build()\n    workManager.enqueueUniqueWork(\"upload-$id\", ExistingWorkPolicy.KEEP, request)\n}</pre></div>\n<ul><li><b>Unique work</b> tránh hai worker cùng upload một file.</li><li>Worker có thể chạy lại từ đầu bất cứ lúc nào, nên việc của nó phải idempotent và tiếp tục được.</li></ul>",
+   "tasks": [
+    {
+     "id": "w13.1",
+     "html": "Đưa upload vào WorkManager, dùng unique work"
+    },
+    {
+     "id": "w13.2",
+     "html": "Notification tiến độ, tạm dừng, hủy"
+    },
+    {
+     "id": "w13.3",
+     "html": "Thử mất mạng, kill, khởi động lại máy"
+    },
+    {
+     "id": "w13.algo",
+     "html": "<b>Thuật toán:</b> 560 Subarray Sum Equals K, 238 Product of Array Except Self, 994 Rotting Oranges"
+    },
+    {
+     "id": "w13.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w13.result",
+     "html": "<b>Kết quả cuối tuần:</b> Upload tiếp tục sau cả ba tình huống"
+    }
+   ]
+  },
+  {
+   "id": "t14",
+   "kind": "module",
+   "no": "T14",
+   "title": "Ôn tập và hoàn thiện",
+   "blurb": "Mốc 1: dự án 1 chạy trọn luồng",
+   "eyebrow": "Giai đoạn 2: Android cốt lõi · Tuần 14",
+   "heading": "Ôn tập và hoàn thiện",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Mốc 1: dự án 1 chạy trọn luồng",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<div class=\"note tip\"><b>Đọc lại</b><ul><li><a href=\"#/c/android-chuyen-sau/du-an\">Hai dự án</a> (tiêu chí nghiệm thu)</li></ul></div><p>Tuần này không có lý thuyết mới. Dành thời gian cho danh sách việc cần làm.</p>",
+   "tasks": [
+    {
+     "id": "w14.1",
+     "html": "Sửa các lỗi còn lại, dọn code"
+    },
+    {
+     "id": "w14.2",
+     "html": "Viết README tiếng Anh và quay demo"
+    },
+    {
+     "id": "w14.3",
+     "html": "Làm lại các câu tự kiểm tra trong trang Bài tập và tự kiểm tra"
+    },
+    {
+     "id": "w14.algo",
+     "html": "<b>Thuật toán:</b> Làm lại 3 bài từng sai"
+    },
+    {
+     "id": "w14.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w14.result",
+     "html": "<b>Kết quả cuối tuần:</b> Mốc 1: dự án 1 chạy trọn luồng"
+    }
+   ]
+  },
+  {
+   "id": "t15",
+   "kind": "module",
+   "no": "T15",
+   "title": "Test",
+   "blurb": "Mọi ca trong checklist đều có test",
+   "eyebrow": "Giai đoạn 3: Chất lượng · Tuần 15",
+   "heading": "Test",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Mọi ca trong checklist đều có test",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Chiến lược test</h2>\n<div class=\"table-wrap\"><table><tr><th>Loại</th><th>Kiểm tra gì</th><th>Số lượng</th></tr><tr><td>Unit</td><td>Logic, ViewModel, parser, state machine</td><td>Nhiều, chạy nhanh</td></tr><tr><td>Integration</td><td>Repository với Room và server giả</td><td>Vừa</td></tr><tr><td>UI / E2E</td><td>Luồng chính như chọn video đến upload xong</td><td>Ít</td></tr><tr><td>Thiết bị thật</td><td>BLE, camera, hãng máy khác nhau</td><td>Theo checklist trước khi phát hành</td></tr></table></div>\n<p><b>Test được code phụ thuộc phần cứng:</b> giấu API Android sau interface. Test logic bằng fake, chỉ phần adapter mỏng mới cần thiết bị.</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>interface CameraLink {\n    val connection: Flow&lt;ConnectionState&gt;\n    suspend fun send(command: ByteArray): ByteArray\n}\n<span class=\"c\">// AndroidBleCameraLink dùng khi chạy thật, FakeCameraLink dùng khi test</span></pre></div>\n<p>Ưu tiên <b>fake</b> (bản cài đặt đơn giản) hơn mock khi có thể: test bám vào kết quả thay vì cách gọi hàm bên trong.</p>\n<h2>Test coroutine và Flow</h2>\n<div class=\"code\" data-lang=\"kotlin\"><pre>class MainDispatcherRule(\n    private val dispatcher: TestDispatcher = StandardTestDispatcher(),\n) : TestWatcher() {\n    override fun starting(description: Description) = Dispatchers.setMain(dispatcher)\n    override fun finished(description: Description) = Dispatchers.resetMain()\n}\n\nclass UploadListViewModelTest {\n    @get:Rule val mainRule = MainDispatcherRule()\n\n    @Test\n    fun showsProgress() = runTest {\n        val repository = FakeUploadRepository()\n        val viewModel = UploadListViewModel(repository)\n        backgroundScope.launch { viewModel.uiState.collect {} }\n\n        repository.emit(listOf(UploadEntity(\"a\", \"content://a\", 100, 50)))\n        runCurrent()\n\n        val state = viewModel.uiState.value as UploadListUiState.Content\n        assertEquals(50, state.items.single().percent)\n    }\n}</pre></div>\n<ul><li><code>runTest</code> dùng thời gian ảo, nên test <code>delay</code> hay backoff chạy gần như tức thì.</li><li>Phải có người collect thì <code>stateIn(WhileSubscribed)</code> mới chạy.</li></ul>\n<p><b>Các ca phải có cho upload:</b></p>\n<ul><li>Mất mạng giữa một phần, sau đó tiếp tục.</li><li>Server đã nhận nhưng phản hồi bị mất, không gửi trùng.</li><li>Hủy khi đang gửi, không còn request nào chạy tiếp.</li><li>Hết phiên upload trên server, tạo phiên mới.</li><li>Hash không khớp, không báo thành công.</li><li>File nguồn bị xóa giữa chừng.</li></ul>",
+   "tasks": [
+    {
+     "id": "w15.1",
+     "html": "Test đủ các ca lỗi upload"
+    },
+    {
+     "id": "w15.2",
+     "html": "Test repository với Room và server giả"
+    },
+    {
+     "id": "w15.3",
+     "html": "Một UI test cho luồng chính"
+    },
+    {
+     "id": "w15.algo",
+     "html": "<b>Thuật toán:</b> 739 Daily Temperatures, 394 Decode String, 150 Evaluate Reverse Polish Notation"
+    },
+    {
+     "id": "w15.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w15.result",
+     "html": "<b>Kết quả cuối tuần:</b> Mọi ca trong checklist đều có test"
+    }
+   ]
+  },
+  {
+   "id": "t16",
+   "kind": "module",
+   "no": "T16",
+   "title": "CI và chia module",
+   "blurb": "PR có test hỏng bị CI báo lỗi",
+   "eyebrow": "Giai đoạn 3: Chất lượng · Tuần 16",
+   "heading": "CI và chia module",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> PR có test hỏng bị CI báo lỗi",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>CI</h2>\n<p>Mỗi pull request nên chạy: build, lint, unit test. UI test trên emulator có thể chạy riêng vì chậm.</p>\n<div class=\"code\" data-lang=\"yaml\"><pre>name: android\non:\n  pull_request:\n  push:\n    branches: [main]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: 17\n      - uses: gradle/actions/setup-gradle@v4\n      - run: ./gradlew lintDebug testDebugUnitTest assembleDebug</pre></div>\n<p>Kiểm tra phiên bản mới nhất của các action và Java mà Android Gradle Plugin của bạn yêu cầu trước khi dùng. Không đưa keystore hay mật khẩu vào repo, dùng secret của CI.</p>\n<h2>Chia module</h2>\n<div class=\"code\" data-lang=\"text\"><pre>:app\n:feature:uploads      :feature:live\n:core:data   :core:database   :core:network   :core:ble   :core:model</pre></div>\n<ul><li>Feature không phụ thuộc trực tiếp vào feature khác.</li><li>Lợi ích: ranh giới rõ, build tăng dần nhanh hơn, dễ chia việc. Giá phải trả: cấu hình Gradle phức tạp hơn.</li><li>Dự án 1 bắt đầu với một module, tuần 16 mới tách để thấy rõ khác biệt.</li></ul>",
+   "tasks": [
+    {
+     "id": "w16.1",
+     "html": "Thiết lập CI cho pull request"
+    },
+    {
+     "id": "w16.2",
+     "html": "Tách core và feature"
+    },
+    {
+     "id": "w16.3",
+     "html": "Viết một ADR bằng tiếng Anh"
+    },
+    {
+     "id": "w16.algo",
+     "html": "<b>Thuật toán:</b> 981 Time Based Key-Value Store, 153 Find Minimum in Rotated Sorted Array, 74 Search a 2D Matrix"
+    },
+    {
+     "id": "w16.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w16.result",
+     "html": "<b>Kết quả cuối tuần:</b> PR có test hỏng bị CI báo lỗi"
+    }
+   ]
+  },
+  {
+   "id": "t17",
+   "kind": "module",
+   "no": "T17",
+   "title": "Hiệu năng",
+   "blurb": "Báo cáo một trang có số đo trước và sau",
+   "eyebrow": "Giai đoạn 3: Chất lượng · Tuần 17",
+   "heading": "Hiệu năng",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Báo cáo một trang có số đo trước và sau",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Hiệu năng</h2>\n<p><b>Quy trình:</b> tái hiện → đo → tìm nguyên nhân → sửa một thứ → đo lại. Đo trên bản release hoặc gần release và trên máy thật, vì bản debug chậm hơn nhiều.</p>\n<div class=\"table-wrap\"><table><tr><th>Công cụ</th><th>Dùng để</th></tr><tr><td>Perfetto / system trace</td><td>Xem main thread bận gì, khung hình nào trễ</td></tr><tr><td>Android Studio Profiler</td><td>CPU, bộ nhớ, cấp phát</td></tr><tr><td>Macrobenchmark</td><td>Đo khởi động, cuộn, so sánh trước và sau</td></tr><tr><td>Baseline Profile</td><td>Biên dịch sẵn đường chạy quan trọng, giúp khởi động nhanh hơn</td></tr><tr><td>LeakCanary</td><td>Tìm object bị giữ sau khi đáng lẽ bị thu hồi</td></tr><tr><td>StrictMode</td><td>Phát hiện đọc ghi đĩa, mạng trên main thread</td></tr></table></div>\n<h3>Đọc một ANR</h3>\n<ol><li>Xem main thread đang ở đâu trong stack trace.</li><li>Đang chạy code nặng, chờ khóa, hay chờ Binder?</li><li>Nếu chờ khóa, tìm thread đang giữ khóa đó.</li><li>Nếu main thread đang rảnh lúc chụp, xem các message trước đó và tải của toàn máy.</li></ol>\n<h3>Leak hay gặp</h3>\n<ul><li>Listener, receiver, callback đăng ký mà không hủy.</li><li>Coroutine sống lâu hơn màn hình và giữ tham chiếu View.</li><li><code>BluetoothGatt</code> không <code>close()</code>, <code>MediaCodec</code> hoặc <code>Surface</code> không <code>release()</code>.</li></ul>",
+   "tasks": [
+    {
+     "id": "w17.1",
+     "html": "Ghi trace khi cuộn và khởi động"
+    },
+    {
+     "id": "w17.2",
+     "html": "Tạo và sửa một leak, một chỗ giật"
+    },
+    {
+     "id": "w17.3",
+     "html": "Đo lại trên bản gần release"
+    },
+    {
+     "id": "w17.algo",
+     "html": "<b>Thuật toán:</b> 199 Binary Tree Right Side View, 112 Path Sum, 543 Diameter of Binary Tree"
+    },
+    {
+     "id": "w17.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w17.result",
+     "html": "<b>Kết quả cuối tuần:</b> Báo cáo một trang có số đo trước và sau"
+    }
+   ]
+  },
+  {
+   "id": "t18",
+   "kind": "module",
+   "no": "T18",
+   "title": "BLE cơ bản",
+   "blurb": "Hai máy kết nối, đọc được một giá trị",
+   "eyebrow": "Giai đoạn 4: Kết nối và video · Tuần 18",
+   "heading": "BLE cơ bản",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Hai máy kết nối, đọc được một giá trị",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Dữ liệu nhị phân</h2>\n<p><code>0x1234</code> lưu little-endian là <code>34 12</code>, big-endian là <code>12 34</code>. Nhiều giá trị trong chuẩn BLE dùng little-endian, giao thức mạng thường dùng big-endian. Luôn theo đặc tả của thiết bị.</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>import java.nio.ByteBuffer\nimport java.nio.ByteOrder\n\ndata class Packet(val type: Int, val payload: ByteArray)\n\n<span class=\"c\">/** Định dạng: type 1 byte | length 2 byte little-endian | payload */</span>\nfun parsePacket(bytes: ByteArray): Packet {\n    require(bytes.size &gt;= 3) { \"Thiếu header\" }\n    val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)\n    val type = buffer.get().toInt() and 0xFF\n    val length = buffer.short.toInt() and 0xFFFF\n    require(buffer.remaining() == length) { \"Sai độ dài\" }\n    return Packet(type, ByteArray(length).also { buffer.get(it) })\n}</pre></div>\n<p><code>and 0xFF</code> cần thiết vì <code>Byte</code> trong Kotlin có dấu: byte <code>0xFF</code> đọc thẳng ra là <code>-1</code>.</p>\n<p><b>Checksum/CRC</b> phát hiện lỗi ngẫu nhiên. <b>SHA-256</b> phát hiện nội dung bị đổi khi bạn có mã hash đáng tin để so. Muốn chứng minh ai tạo ra file thì cần chữ ký số hoặc HMAC.</p>\n<p>BLE hợp cho tìm thiết bị, ghép nối, lệnh nhỏ và trạng thái. Wi-Fi hợp cho video và file lớn. Sản phẩm camera thường dùng BLE để điều khiển rồi chuyển sang Wi-Fi để truyền dữ liệu.</p>\n<h2>Từ vựng BLE</h2>\n<div class=\"table-wrap\"><table><tr><th>Từ</th><th>Nghĩa</th></tr><tr><td>Peripheral / Central</td><td>Bên quảng bá (camera) / bên quét và kết nối (điện thoại)</td></tr><tr><td>Advertising</td><td>Gói nhỏ phát định kỳ để được tìm thấy</td></tr><tr><td>GATT server / client</td><td>Bên giữ dữ liệu / bên đọc ghi</td></tr><tr><td>Service → Characteristic → Descriptor</td><td>Nhóm chức năng → một giá trị → thông tin và cấu hình của giá trị</td></tr><tr><td>Notify / Indicate</td><td>Server đẩy dữ liệu; indicate có xác nhận</td></tr><tr><td>CCCD (<code>0x2902</code>)</td><td>Descriptor bật hoặc tắt notify, indicate</td></tr><tr><td>MTU</td><td>Kích thước tối đa một gói ATT</td></tr><tr><td>Bonding</td><td>Lưu khóa sau khi ghép đôi để lần sau kết nối mã hóa</td></tr></table></div>\n<h2>Quyền</h2>\n<p>Từ Android 12: <code>BLUETOOTH_SCAN</code>, <code>BLUETOOTH_CONNECT</code>, và <code>BLUETOOTH_ADVERTISE</code> cho máy đóng vai camera. Cả ba là quyền runtime.</p>\n<div class=\"code\" data-lang=\"xml\"><pre>&lt;uses-permission android:name=\"android.permission.BLUETOOTH\" android:maxSdkVersion=\"30\" /&gt;\n&lt;uses-permission android:name=\"android.permission.BLUETOOTH_ADMIN\" android:maxSdkVersion=\"30\" /&gt;\n&lt;uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" android:maxSdkVersion=\"30\" /&gt;\n&lt;uses-permission android:name=\"android.permission.BLUETOOTH_SCAN\"\n    android:usesPermissionFlags=\"neverForLocation\" /&gt;\n&lt;uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\" /&gt;\n&lt;uses-permission android:name=\"android.permission.BLUETOOTH_ADVERTISE\" /&gt;</pre></div>\n<p>Chỉ dùng <code>neverForLocation</code> khi app thật sự không suy ra vị trí từ kết quả quét. Android 11 trở xuống cần quyền vị trí để quét.</p>\n<h2>Trình tự kết nối</h2>\n<ol><li>Kiểm tra hỗ trợ BLE, quyền, Bluetooth đang bật.</li><li>Quét <b>có filter</b> theo service UUID và có thời hạn, rồi dừng quét trước khi kết nối.</li><li><code>connectGatt</code> với <code>TRANSPORT_LE</code>, chờ <code>STATE_CONNECTED</code>.</li><li><code>discoverServices</code>.</li><li><code>requestMtu</code>, chờ <code>onMtuChanged</code>.</li><li>Bật notify: gọi <code>setCharacteristicNotification</code> <b>và</b> ghi CCCD.</li><li>Bắt đầu gửi lệnh.</li><li>Khi xong: <code>disconnect</code>, rồi <code>close</code>.</li></ol>\n<p><b>MTU:</b></p>\n<ul><li>Dữ liệu mỗi lần ghi thường hoặc notify tối đa là <code>MTU - 3</code> byte.</li><li>Từ Android 14, lần <code>requestMtu</code> đầu tiên luôn xin 517 và các lần sau bị bỏ qua. Luôn dùng giá trị trả về trong <code>onMtuChanged</code>, đừng giả định.</li><li>Một giá trị thuộc tính dài tối đa 512 byte theo chuẩn, dù MTU là 517.</li></ul>",
+   "tasks": [
+    {
+     "id": "w18.1",
+     "html": "Viết parser gói tin và test"
+    },
+    {
+     "id": "w18.2",
+     "html": "Máy A quảng bá, máy B quét có filter"
+    },
+    {
+     "id": "w18.3",
+     "html": "Kết nối và liệt kê service"
+    },
+    {
+     "id": "w18.algo",
+     "html": "<b>Thuật toán:</b> 139 Word Break, 300 Longest Increasing Subsequence, 62 Unique Paths"
+    },
+    {
+     "id": "w18.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w18.result",
+     "html": "<b>Kết quả cuối tuần:</b> Hai máy kết nối, đọc được một giá trị"
+    }
+   ]
+  },
+  {
+   "id": "t19",
+   "kind": "module",
+   "no": "T19",
+   "title": "Lệnh BLE",
+   "blurb": "100 lệnh liên tiếp không mất, không lẫn",
+   "eyebrow": "Giai đoạn 4: Kết nối và video · Tuần 19",
+   "heading": "Lệnh BLE",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> 100 lệnh liên tiếp không mất, không lẫn",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<div class=\"note tip\"><b>Đọc lại</b><ul><li><a href=\"#/c/android-chuyen-sau/du-an\">Hai dự án</a> (giao thức lệnh)</li></ul></div><h2>Hàng đợi lệnh</h2>\n<p>Android chỉ xử lý một thao tác GATT tại một thời điểm trên mỗi kết nối. Gọi thao tác thứ hai khi chưa có callback của thao tác trước thì nó có thể thất bại. Vì vậy phải xếp hàng.</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>class GattOperationQueue {\n    private val mutex = Mutex()\n\n    @Volatile\n    private var pending: CompletableDeferred&lt;Int&gt;? = null\n\n    <span class=\"c\">/** start trả về true nếu hệ thống đã nhận thao tác. */</span>\n    suspend fun execute(timeoutMs: Long = 5_000, start: () -&gt; Boolean): Int = mutex.withLock {\n        val result = CompletableDeferred&lt;Int&gt;()\n        pending = result\n        try {\n            if (!start()) throw IOException(\"Không bắt đầu được thao tác GATT\")\n            withTimeoutOrNull(timeoutMs) { result.await() }\n                ?: throw IOException(\"Thao tác GATT quá hạn\")\n        } finally {\n            pending = null\n        }\n    }\n\n    <span class=\"c\">/** Gọi từ onCharacteristicWrite, onDescriptorWrite, onMtuChanged... */</span>\n    fun onCompleted(status: Int) {\n        pending?.complete(status)\n    }\n\n    fun onDisconnected() {\n        pending?.completeExceptionally(IOException(\"Mất kết nối\"))\n    }\n}</pre></div>\n<p><b>Điểm cần cẩn thận:</b> callback đến muộn của thao tác đã quá hạn hoặc bị hủy có thể bị hiểu nhầm là kết quả của thao tác kế tiếp. Cách an toàn là đóng kết nối và kết nối lại sau khi quá hạn. Bản hoàn chỉnh nên so khớp cả loại thao tác và UUID.</p>\n<p><code>onCharacteristicWrite</code> thành công chỉ cho biết việc ghi đã xong ở tầng BLE, không có nghĩa camera đã thực hiện lệnh. Hãy thiết kế phản hồi ở tầng ứng dụng, có mã lệnh để ghép cặp.</p>",
+   "tasks": [
+    {
+     "id": "w19.1",
+     "html": "Hàng đợi thao tác GATT"
+    },
+    {
+     "id": "w19.2",
+     "html": "MTU, notify, bonding"
+    },
+    {
+     "id": "w19.3",
+     "html": "Lệnh có requestId và phản hồi"
+    },
+    {
+     "id": "w19.algo",
+     "html": "<b>Thuật toán:</b> 208 Implement Trie, 78 Subsets, 39 Combination Sum"
+    },
+    {
+     "id": "w19.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w19.result",
+     "html": "<b>Kết quả cuối tuần:</b> 100 lệnh liên tiếp không mất, không lẫn"
+    }
+   ]
+  },
+  {
+   "id": "t20",
+   "kind": "module",
+   "no": "T20",
+   "title": "Tự kết nối lại",
+   "blurb": "Bản 1 của dự án 2, tự phục hồi được",
+   "eyebrow": "Giai đoạn 4: Kết nối và video · Tuần 20",
+   "heading": "Tự kết nối lại",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Bản 1 của dự án 2, tự phục hồi được",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Tự kết nối lại</h2>\n<div class=\"code\" data-lang=\"text\"><pre>Idle -&gt; Scanning -&gt; Connecting -&gt; Discovering -&gt; Ready\nReady --mất kết nối--&gt; Backoff --hết giờ chờ--&gt; Connecting\nBất kỳ --tắt Bluetooth--&gt; BluetoothOff --bật lại--&gt; Scanning\nBất kỳ --người dùng ngắt--&gt; Idle (không tự kết nối lại)</pre></div>\n<ul><li>Backoff tăng dần, có jitter và giới hạn trên.</li><li>Sau khi mất kết nối: <code>close()</code> GATT cũ, tạo kết nối mới, làm lại discover, MTU, CCCD.</li><li><code>autoConnect = false</code>: kết nối trực tiếp, có thời hạn. <code>true</code>: chờ tới khi thiết bị xuất hiện, chậm hơn nhưng hợp với chờ lâu.</li><li>Mã lỗi <code>133</code> rất chung chung. Hãy ghi log trạng thái, thời điểm, model máy, phiên bản Android rồi thử lại có kiểm soát.</li><li>Tách \"người dùng muốn kết nối\" và \"đang kết nối\" thành hai biến để biết khi nào nên tự nối lại.</li></ul>",
+   "tasks": [
+    {
+     "id": "w20.1",
+     "html": "Viết state machine tách khỏi API Android"
+    },
+    {
+     "id": "w20.2",
+     "html": "Test mọi chuyển trạng thái bằng fake"
+    },
+    {
+     "id": "w20.3",
+     "html": "Thử tắt Bluetooth, ra xa, kill app"
+    },
+    {
+     "id": "w20.algo",
+     "html": "<b>Thuật toán:</b> 621 Task Scheduler, 973 K Closest Points to Origin, 1046 Last Stone Weight"
+    },
+    {
+     "id": "w20.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w20.result",
+     "html": "<b>Kết quả cuối tuần:</b> Bản 1 của dự án 2, tự phục hồi được"
+    }
+   ]
+  },
+  {
+   "id": "t21",
+   "kind": "module",
+   "no": "T21",
+   "title": "Wi-Fi và truyền file",
+   "blurb": "Bản 2: video đi từ camera tới server, đúng hash",
+   "eyebrow": "Giai đoạn 4: Kết nối và video · Tuần 21",
+   "heading": "Wi-Fi và truyền file",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Bản 2: video đi từ camera tới server, đúng hash",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Wi-Fi tới thiết bị</h2>\n<p><b>Luồng của dự án:</b> BLE trao đổi SSID, mật khẩu tạm và khóa phiên → điện thoại vào mạng của camera → mở socket trên đúng mạng đó.</p>\n<p>Từ Android 10, dùng <code>WifiNetworkSpecifier</code>. Hệ thống sẽ hỏi người dùng xác nhận.</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>val specifier = WifiNetworkSpecifier.Builder()\n    .setSsid(ssid)\n    .setWpa2Passphrase(passphrase)\n    .build()\n\nval request = NetworkRequest.Builder()\n    .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)\n    .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)\n    .setNetworkSpecifier(specifier)\n    .build()\n\nconnectivityManager.requestNetwork(request, callback)\n<span class=\"c\">// Trong onAvailable(network): network.socketFactory.createSocket(host, port)</span>\n<span class=\"c\">// Khi xong: connectivityManager.unregisterNetworkCallback(callback)</span></pre></div>\n<ul><li>Mạng camera <b>không có Internet</b>, nên phải gắn socket vào đúng <code>Network</code>. Nếu không, dữ liệu có thể đi qua 4G.</li><li><code>bindProcessToNetwork</code> ảnh hưởng mọi kết nối của app, kể cả API lên cloud. Ưu tiên gắn từng socket.</li><li>Không phải máy nào cũng giữ được hai kết nối Wi-Fi cùng lúc.</li></ul>\n<p>Với dự án dùng hai điện thoại, máy camera có thể tạo mạng bằng <code>LocalOnlyHotspot</code>. Để làm nhanh bản đầu, cho cả hai máy vào cùng một router rồi nâng cấp sau.</p>\n<h3>TCP là luồng byte, không phải từng tin</h3>\n<p>Một lần <code>read</code> có thể trả nửa tin hoặc nhiều tin dính nhau. Phải tự đóng khung:</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>const val MAX_FRAME = 4 * 1024 * 1024\n\nfun writeFrame(out: DataOutputStream, payload: ByteArray) {\n    require(payload.size &lt;= MAX_FRAME)\n    out.writeInt(payload.size) <span class=\"c\">// big-endian</span>\n    out.write(payload)\n    out.flush()\n}\n\nfun readFrame(input: DataInputStream): ByteArray {\n    val size = input.readInt()\n    if (size !in 0..MAX_FRAME) throw IOException(\"Khung không hợp lệ: $size\")\n    return ByteArray(size).also { input.readFully(it) }\n}</pre></div>\n<p>Luôn chặn kích thước tối đa, nếu không một header hỏng có thể khiến app hết bộ nhớ.</p>\n<h2>Bảo mật</h2>\n<ul><li>Không tự nghĩ ra thuật toán mã hóa. Dùng TLS và API chuẩn.</li><li>TLS với thiết bị: camera có chứng chỉ, app nhận fingerprint của chứng chỉ qua kênh ghép nối đáng tin rồi so khớp. <b>Không</b> viết <code>TrustManager</code> chấp nhận mọi chứng chỉ.</li><li>Khóa dài hạn để trong <b>Android Keystore</b>. Khóa phiên đổi mỗi lần kết nối.</li><li>Chống phát lại lệnh bằng nonce hoặc số thứ tự.</li><li>Không log mật khẩu, khóa, hay vị trí.</li></ul>",
+   "tasks": [
+    {
+     "id": "w21.1",
+     "html": "Hai máy cùng router trước, sau đó dùng mạng của camera"
+    },
+    {
+     "id": "w21.2",
+     "html": "Đóng khung TCP, tải có resume"
+    },
+    {
+     "id": "w21.3",
+     "html": "Thêm TLS, kiểm tra hash, nối với upload của dự án 1"
+    },
+    {
+     "id": "w21.algo",
+     "html": "<b>Thuật toán:</b> 424 Longest Repeating Character Replacement, 567 Permutation in String, 76 Minimum Window Substring"
+    },
+    {
+     "id": "w21.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w21.result",
+     "html": "<b>Kết quả cuối tuần:</b> Bản 2: video đi từ camera tới server, đúng hash"
+    }
+   ]
+  },
+  {
+   "id": "t22",
+   "kind": "module",
+   "no": "T22",
+   "title": "CameraX và mã hóa",
+   "blurb": "File MP4 tự mã hóa phát được trên máy tính",
+   "eyebrow": "Giai đoạn 4: Kết nối và video · Tuần 22",
+   "heading": "CameraX và mã hóa",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> File MP4 tự mã hóa phát được trên máy tính",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Đường đi của một khung hình</h2>\n<div class=\"code\" data-lang=\"text\"><pre>Cảm biến -&gt; Camera -&gt; Encoder -&gt; Đóng gói -&gt; Mạng -&gt; Bộ đệm -&gt; Decoder -&gt; Màn hình</pre></div>\n<p>Mỗi khâu đều thêm độ trễ. Muốn giảm trễ phải đo từng khâu, đừng đoán.</p>\n<h2>Khái niệm</h2>\n<div class=\"table-wrap\"><table><tr><th>Khái niệm</th><th>Cần nhớ</th></tr><tr><td>Codec và container</td><td>H.264, H.265 là codec. MP4 là container chứa video, audio, metadata</td></tr><tr><td>I/IDR, P, B frame</td><td>IDR giải mã độc lập. P dựa vào khung trước. B dựa cả khung sau nên thêm trễ</td></tr><tr><td>GOP</td><td>Khoảng giữa hai IDR. Ngắn thì vào xem nhanh, phục hồi nhanh nhưng tốn băng thông</td></tr><tr><td>Bitrate</td><td>Cao thì nét hơn nhưng dễ nghẽn mạng</td></tr><tr><td>SPS/PPS</td><td>Thông số decoder H.264 cần trước khi giải mã</td></tr><tr><td>PTS</td><td>Thời điểm hiển thị, dùng để phát đều và đồng bộ audio</td></tr><tr><td>YUV</td><td>Định dạng màu thường gặp từ camera, khác RGB</td></tr></table></div>\n<p><b>Tính nhanh:</b> 4 Mbps ≈ 0,5 MB/giây ≈ 30 MB/phút.</p>\n<h2>Chọn API</h2>\n<div class=\"table-wrap\"><table><tr><th>Nhu cầu</th><th>API</th></tr><tr><td>Xem trước, chụp, quay</td><td><b>CameraX</b></td></tr><tr><td>Điều khiển sâu cảm biến</td><td>Camera2</td></tr><tr><td>Phát file, HLS, DASH, RTSP</td><td><b>Media3 ExoPlayer</b></td></tr><tr><td>Tự mã hóa, giải mã từng khung</td><td><b>MediaCodec</b></td></tr><tr><td>Đọc / ghi container MP4</td><td><code>MediaExtractor</code> / <code>MediaMuxer</code></td></tr><tr><td>Live hai chiều, thích ứng mạng</td><td>WebRTC</td></tr></table></div>\n<h2>MediaCodec</h2>\n<p>Codec có hàng đợi buffer vào và ra. Bạn nhận buffer trống, điền dữ liệu, trả lại; rồi lấy buffer kết quả, dùng xong phải trả lại. Quên trả thì codec sẽ đứng.</p>\n<div class=\"code\" data-lang=\"kotlin\"><pre>fun createH264Encoder(width: Int, height: Int): Pair&lt;MediaCodec, Surface&gt; {\n    val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {\n        setInteger(\n            MediaFormat.KEY_COLOR_FORMAT,\n            MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface,\n        )\n        setInteger(MediaFormat.KEY_BIT_RATE, 2_000_000)\n        setInteger(MediaFormat.KEY_FRAME_RATE, 30)\n        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)\n    }\n    val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)\n    try {\n        codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)\n        val surface = codec.createInputSurface() <span class=\"c\">// sau configure, trước start</span>\n        codec.start()\n        return codec to surface\n    } catch (e: Exception) {\n        codec.release()\n        throw e\n    }\n}</pre></div>\n<ul><li>Dùng <code>Surface</code> làm đầu vào giúp tránh sao chép từng khung hình qua CPU.</li><li>Kiểm tra máy hỗ trợ độ phân giải và fps nào qua <code>MediaCodecList</code>. Đừng giả định mọi máy như nhau.</li><li>Phía decoder, <code>KEY_LOW_LATENCY</code> có từ API 30 và không phải decoder nào cũng hỗ trợ.</li><li>Giải phóng cả codec lẫn surface, kể cả khi có lỗi hoặc bị hủy.</li></ul>",
+   "tasks": [
+    {
+     "id": "w22.1",
+     "html": "Quay và phát lại bằng CameraX, Media3"
+    },
+    {
+     "id": "w22.2",
+     "html": "Mã hóa H.264 bằng MediaCodec"
+    },
+    {
+     "id": "w22.3",
+     "html": "Ghi MP4 bằng MediaMuxer"
+    },
+    {
+     "id": "w22.algo",
+     "html": "<b>Thuật toán:</b> 19 Remove Nth Node From End, 143 Reorder List, 138 Copy List with Random Pointer"
+    },
+    {
+     "id": "w22.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w22.result",
+     "html": "<b>Kết quả cuối tuần:</b> File MP4 tự mã hóa phát được trên máy tính"
+    }
+   ]
+  },
+  {
+   "id": "t23",
+   "kind": "module",
+   "no": "T23",
+   "title": "Live view",
+   "blurb": "Xem live giữa hai máy, nối lại được",
+   "eyebrow": "Giai đoạn 4: Kết nối và video · Tuần 23",
+   "heading": "Live view",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Xem live giữa hai máy, nối lại được",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Giao thức live</h2>\n<div class=\"table-wrap\"><table><tr><th>Giao thức</th><th>Ưu</th><th>Nhược</th></tr><tr><td>Socket TCP tự đóng khung</td><td>Dễ làm, học được nhiều</td><td>Bị dồn trễ khi mất gói</td></tr><tr><td>RTSP + RTP</td><td>Phổ biến ở camera IP</td><td>Tự lo NAT và nhiều chi tiết</td></tr><tr><td>WebRTC</td><td>Trễ thấp, mã hóa, thích ứng mạng</td><td>Thư viện lớn, phức tạp</td></tr><tr><td>HLS</td><td>Dễ mở rộng cho nhiều người xem</td><td>Trễ thường tính bằng giây</td></tr></table></div>\n<p><b>Cho dự án:</b> làm TCP tự đóng khung trước. Sau đó thử WebRTC nếu còn thời gian, và viết so sánh.</p>\n<h3>Khung tin đề xuất</h3>\n<p><code>type 1 byte | flags 1 byte | ptsUs 8 byte | length 4 byte | data</code>, big-endian. <code>type</code>: cấu hình (SPS/PPS), video, ping. <code>flags</code> đánh dấu IDR.</p>\n<ul><li>Người xem mới cần nhận SPS/PPS rồi IDR thì mới có hình. Khi có người kết nối, yêu cầu encoder tạo IDR ngay.</li><li><b>Khi mạng chậm:</b> giới hạn hàng đợi gửi. Hàng đợi đầy thì bỏ các khung cho tới IDR kế tiếp, vì bỏ một P-frame lẻ làm các khung sau bị vỡ hình.</li></ul>",
+   "tasks": [
+    {
+     "id": "w23.1",
+     "html": "Gửi SPS/PPS và khung hình qua TCP"
+    },
+    {
+     "id": "w23.2",
+     "html": "Giải mã ra Surface"
+    },
+    {
+     "id": "w23.3",
+     "html": "Giới hạn hàng đợi, bỏ khung đúng cách"
+    },
+    {
+     "id": "w23.algo",
+     "html": "<b>Thuật toán:</b> 191 Number of 1 Bits, 338 Counting Bits, 268 Missing Number"
+    },
+    {
+     "id": "w23.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w23.result",
+     "html": "<b>Kết quả cuối tuần:</b> Xem live giữa hai máy, nối lại được"
+    }
+   ]
+  },
+  {
+   "id": "t24",
+   "kind": "module",
+   "no": "T24",
+   "title": "Đo và hoàn thiện",
+   "blurb": "Mốc 2: dự án 2 có demo và báo cáo độ trễ",
+   "eyebrow": "Giai đoạn 4: Kết nối và video · Tuần 24",
+   "heading": "Đo và hoàn thiện",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Mốc 2: dự án 2 có demo và báo cáo độ trễ",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<div class=\"note tip\"><b>Đọc lại</b><ul><li><a href=\"#/c/android-chuyen-sau/du-an\">Hai dự án</a></li></ul></div><h2>Đo độ trễ</h2>\n<p><b>Tổng trễ (glass-to-glass):</b> chĩa máy camera vào một đồng hồ mili giây, đặt máy xem cạnh đó, chụp cả hai trong một ảnh rồi lấy hiệu. Đo ít nhất 20 lần, ghi trung vị và mức xấu nhất.</p>\n<p><b>Từng khâu:</b> ghi mốc thời gian lúc chụp, mã hóa xong, gửi, nhận, giải mã xong, hiển thị. Đồng hồ hai máy lệch nhau, nên trước tiên ước lượng độ lệch bằng ping: <code>offset ≈ thời gian máy kia - (gửi + nhận) / 2</code>.</p>\n<div class=\"table-wrap\"><table><tr><th>Trễ nằm ở</th><th>Thử</th></tr><tr><td>Encoder</td><td>Tắt B-frame, giảm độ phân giải</td></tr><tr><td>Mạng</td><td>Giảm bitrate, dùng băng tần 5 GHz, bỏ khung cũ</td></tr><tr><td>Bộ đệm phát</td><td>Giảm đệm, chấp nhận đôi lúc giật</td></tr><tr><td>Decoder</td><td>Chế độ trễ thấp, thử decoder khác</td></tr></table></div>\n<p>Độ trễ và độ mượt luôn đánh đổi nhau. Hãy nói rõ bạn chọn bên nào và vì sao.</p>\n<h2>Nhiệt và pin</h2>\n<p>Quay, mã hóa và phát Wi-Fi cùng lúc làm máy nóng, rồi hệ thống giảm hiệu năng. Thử chạy 30 phút, ghi fps, nhiệt độ, pin. Khi máy nóng, chủ động giảm fps hoặc bitrate.</p>",
+   "tasks": [
+    {
+     "id": "w24.1",
+     "html": "Đo tổng trễ và từng khâu"
+    },
+    {
+     "id": "w24.2",
+     "html": "Giảm khâu lớn nhất, đo lại"
+    },
+    {
+     "id": "w24.3",
+     "html": "README tiếng Anh, demo dưới 2 phút"
+    },
+    {
+     "id": "w24.algo",
+     "html": "<b>Thuật toán:</b> Làm lại 3 bài từng sai"
+    },
+    {
+     "id": "w24.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w24.result",
+     "html": "<b>Kết quả cuối tuần:</b> Mốc 2: dự án 2 có demo và báo cáo độ trễ"
+    }
+   ]
+  },
+  {
+   "id": "t25",
+   "kind": "module",
+   "no": "T25",
+   "title": "System design",
+   "blurb": "Ba bản thiết kế, mỗi bản một trang",
+   "eyebrow": "Giai đoạn 5: Ứng tuyển · Tuần 25",
+   "heading": "System design",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Ba bản thiết kế, mỗi bản một trang",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<p>Quy trình khác nhau theo công ty, cấp bậc và thời điểm. Hãy hỏi nhà tuyển dụng có những vòng nào, dùng ngôn ngữ gì và có được dùng AI không.</p>\n<h2>System design cho mobile</h2>\n<p><b>Khung trả lời 45 phút:</b></p>\n<div class=\"table-wrap\"><table><tr><th>Phút</th><th>Việc</th></tr><tr><td>0–7</td><td>Hỏi yêu cầu: chức năng, quy mô, offline, bảo mật, thiết bị</td></tr><tr><td>7–12</td><td>Chốt phạm vi và API chính</td></tr><tr><td>12–25</td><td>Vẽ các tầng, luồng dữ liệu, mô hình lưu trữ</td></tr><tr><td>25–38</td><td>Đào sâu 1–2 phần khó nhất</td></tr><tr><td>38–45</td><td>Lỗi, đo lường, đánh đổi, hướng mở rộng</td></tr></table></div>\n<p><b>Đề nên luyện:</b></p>\n<ol><li>Upload video tin cậy khi mạng yếu.</li><li>App chat có offline và đồng bộ.</li><li>Kết nối và xem live từ camera.</li><li>Feed ảnh cuộn vô hạn có cache.</li><li>SDK Bluetooth cho bên thứ ba dùng.</li></ol>\n<p><b>Ví dụ rút gọn, đề 1:</b></p>\n<ul><li><b>Hỏi:</b> file lớn cỡ nào, có cần chạy khi đóng app, chỉ Wi-Fi hay cả 4G, có yêu cầu toàn vẹn?</li><li><b>Luồng:</b> UI → repository → Room → worker → server.</li><li><b>Đào sâu:</b> offset do server quyết định, idempotency, retry có jitter, giới hạn chạy nền.</li><li><b>Đánh đổi:</b> phần lớn thì ít request nhưng mất nhiều hơn khi đứt; upload song song nhanh hơn nhưng tốn pin và phức tạp.</li><li><b>Đo:</b> tỉ lệ thành công, thời gian hoàn tất, số byte gửi lại, tỉ lệ sai hash.</li></ul>",
+   "tasks": [
+    {
+     "id": "w25.1",
+     "html": "Luyện 3 đề, mỗi đề 45 phút, có bấm giờ"
+    },
+    {
+     "id": "w25.2",
+     "html": "Vẽ lại kiến trúc hai dự án từ trí nhớ"
+    },
+    {
+     "id": "w25.3",
+     "html": "Tự chấm: đã nêu lỗi, đánh đổi, đo lường chưa"
+    },
+    {
+     "id": "w25.algo",
+     "html": "<b>Thuật toán:</b> 3 bài medium trộn chủ đề, 30 phút mỗi bài"
+    },
+    {
+     "id": "w25.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w25.result",
+     "html": "<b>Kết quả cuối tuần:</b> Ba bản thiết kế, mỗi bản một trang"
+    }
+   ]
+  },
+  {
+   "id": "t26",
+   "kind": "module",
+   "no": "T26",
+   "title": "Thuật toán bấm giờ",
+   "blurb": "Giải được phần lớn bài medium quen dạng trong 30 phút",
+   "eyebrow": "Giai đoạn 5: Ứng tuyển · Tuần 26",
+   "heading": "Thuật toán bấm giờ",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Giải được phần lớn bài medium quen dạng trong 30 phút",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Live coding</h2>\n<ol><li>Nhắc lại đề và hỏi ca biên.</li><li>Nói cách thô trước, rồi cách tốt hơn.</li><li>Vừa viết vừa giải thích lý do.</li><li>Tự chạy tay một ví dụ trước khi nói đã xong.</li><li>Nêu độ phức tạp thời gian và bộ nhớ.</li></ol>\n<p>Kẹt thì nói điều đang nghĩ. Im lặng lâu khiến người phỏng vấn không giúp được bạn.</p>\n<p><b>Bài thực hành kiểu Android:</b> viết debounce, LRU cache, rate limiter, retry có hủy, trình tải nhiều file giới hạn số lượng đồng thời.</p>",
+   "tasks": [
+    {
+     "id": "w26.1",
+     "html": "Mỗi bài vừa làm vừa giải thích bằng tiếng Anh"
+    },
+    {
+     "id": "w26.2",
+     "html": "Ghi lại dạng bài còn yếu"
+    },
+    {
+     "id": "w26.3",
+     "html": "Làm 2 bài thực hành kiểu Android"
+    },
+    {
+     "id": "w26.algo",
+     "html": "<b>Thuật toán:</b> 8 bài trộn chủ đề (tuần này tăng giờ thuật toán)"
+    },
+    {
+     "id": "w26.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w26.result",
+     "html": "<b>Kết quả cuối tuần:</b> Giải được phần lớn bài medium quen dạng trong 30 phút"
+    }
+   ]
+  },
+  {
+   "id": "t27",
+   "kind": "module",
+   "no": "T27",
+   "title": "CV và behavioral",
+   "blurb": "CV sẵn sàng gửi, ghi âm đủ 5 câu chuyện",
+   "eyebrow": "Giai đoạn 5: Ứng tuyển · Tuần 27",
+   "heading": "CV và behavioral",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> CV sẵn sàng gửi, ghi âm đủ 5 câu chuyện",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Câu hỏi Android hay gặp</h2>\n<p>Tập trả lời mỗi câu trong 2 phút bằng tiếng Anh. Trang \"Bài tập và tự kiểm tra\" còn có câu hỏi kèm đáp án.</p>\n<ol><li>What happens to your app during process death, and how do you restore state?</li><li>How does coroutine cancellation work? What breaks it?</li><li><code>StateFlow</code> vs <code>SharedFlow</code>: when would you use each?</li><li>What triggers recomposition, and how do you find unnecessary ones?</li><li>When would you choose WorkManager over a foreground service?</li><li>How would you investigate an ANR that only happens in production?</li><li>Why must GATT operations be serialized?</li><li>How do you test code that depends on hardware?</li><li>How would you reduce live video latency?</li><li>How do you migrate a large app from Views to Compose?</li></ol>\n<h2>Behavioral</h2>\n<p>Chuẩn bị <b>5 câu chuyện thật</b> theo STAR: Situation, Task, Action, Result. Phần Action dài nhất và nói rõ <b>bạn</b> đã làm gì.</p>\n<div class=\"table-wrap\"><table><tr><th>Chủ đề</th><th>Lấy từ đâu</th></tr><tr><td>Lỗi khó nhất từng sửa</td><td>Nhật ký lỗi</td></tr><tr><td>Quyết định kỹ thuật có đánh đổi</td><td>ADR của dự án</td></tr><tr><td>Bất đồng với đồng nghiệp</td><td>Kinh nghiệm làm việc hoặc học nhóm</td></tr><tr><td>Thất bại và bài học</td><td>Phần bị trễ hoặc phải làm lại</td></tr><tr><td>Cải thiện chất lượng</td><td>Test, CI hoặc tối ưu hiệu năng</td></tr></table></div>\n<div class=\"code\" data-lang=\"text\"><pre>Situation: Uploads sometimes restarted from zero after the app was killed.\nTask: I needed resuming to be reliable without sending duplicate data.\nAction: I reproduced it by ..., found that ..., compared ... and chose ...\nResult: In N test runs with M interruptions, ... I learned that ...</pre></div>\n<p>Điền bằng việc và số liệu có thật của bạn.</p>\n<h2>Tiếng Anh</h2>\n<ul><li><b>Tuần 1–12:</b> mỗi tuần viết 150 từ về một điều vừa học.</li><li><b>Tuần 13–24:</b> mỗi tuần ghi âm 3 phút giải thích một quyết định, nghe lại và nói lại lần hai.</li><li><b>Tuần 25–28:</b> phỏng vấn thử hoàn toàn bằng tiếng Anh.</li></ul>\n<p>Câu dùng được ngay:</p>\n<ul><li><i>\"Let me clarify the requirements first.\"</i></li><li><i>\"The trade-off here is ...\"</i></li><li><i>\"I haven't used that in production, but my understanding is ...\"</i></li><li><i>\"Let me walk through an example to verify this.\"</i></li></ul>\n<h2>CV một trang</h2>\n<ul><li>Mỗi gạch đầu dòng: động từ + việc đã làm + kết quả đo được.</li><li>Đưa link GitHub và demo lên đầu phần dự án.</li><li>Chỉ ghi công nghệ bạn trả lời được khi bị hỏi sâu.</li></ul>\n<p><b>Yếu:</b> \"Worked on video upload feature.\"</p>\n<p><b>Tốt hơn:</b> \"Built resumable video upload with WorkManager and Room; resumes from the server-confirmed offset after network loss or process death.\"</p>",
+   "tasks": [
+    {
+     "id": "w27.1",
+     "html": "CV một trang bằng tiếng Anh"
+    },
+    {
+     "id": "w27.2",
+     "html": "Viết và nói 5 câu chuyện STAR"
+    },
+    {
+     "id": "w27.3",
+     "html": "Trả lời 10 câu hỏi Android, mỗi câu 2 phút"
+    },
+    {
+     "id": "w27.algo",
+     "html": "<b>Thuật toán:</b> 3 bài từng sai"
+    },
+    {
+     "id": "w27.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w27.result",
+     "html": "<b>Kết quả cuối tuần:</b> CV sẵn sàng gửi, ghi âm đủ 5 câu chuyện"
+    }
+   ]
+  },
+  {
+   "id": "t28",
+   "kind": "module",
+   "no": "T28",
+   "title": "Phỏng vấn thử và nộp đơn",
+   "blurb": "Mốc 3: xong 2 buổi thử, đã nộp những đơn đầu tiên",
+   "eyebrow": "Giai đoạn 5: Ứng tuyển · Tuần 28",
+   "heading": "Phỏng vấn thử và nộp đơn",
+   "ledeHtml": "<b>Kết quả cuối tuần:</b> Mốc 3: xong 2 buổi thử, đã nộp những đơn đầu tiên",
+   "chips": [
+    "12 giờ"
+   ],
+   "contentHtml": "<h2>Sau mỗi buổi phỏng vấn</h2>\n<p>Ghi lại trong ngày: câu hỏi, chỗ trả lời yếu, kiến thức cần bù, câu trả lời tốt hơn. Trước buổi sau, ôn đúng những điểm đó.</p>",
+   "tasks": [
+    {
+     "id": "w28.1",
+     "html": "Một buổi thử coding, một buổi system design"
+    },
+    {
+     "id": "w28.2",
+     "html": "Sửa ba điểm yếu lớn nhất"
+    },
+    {
+     "id": "w28.3",
+     "html": "Lập danh sách công ty và bắt đầu nộp"
+    },
+    {
+     "id": "w28.algo",
+     "html": "<b>Thuật toán:</b> 3 bài nhẹ để giữ nhịp"
+    },
+    {
+     "id": "w28.english",
+     "html": "<b>Tiếng Anh:</b> viết hoặc ghi âm về điều vừa học"
+    },
+    {
+     "id": "w28.result",
+     "html": "<b>Kết quả cuối tuần:</b> Mốc 3: xong 2 buổi thử, đã nộp những đơn đầu tiên"
+    }
+   ]
+  },
+  {
+   "id": "cach-hoc",
+   "kind": "page",
+   "no": "?",
+   "title": "Cách học khoá này",
+   "eyebrow": "Tra cứu",
+   "heading": "Cách học khoá này",
+   "contentHtml": "<h2>Tìm điểm bắt đầu</h2>\n<p>Thử lần lượt, không tra cứu. <b>Bài đầu tiên không làm được là chỗ bạn nên bắt đầu.</b></p>\n<ol><li>Viết LRU cache với <code>get</code> và <code>put</code> đều O(1). → <a href=\"#/c/android-chuyen-sau/t3\">Tuần 3</a></li><li>Tạo một race condition rồi sửa. → <a href=\"#/c/android-chuyen-sau/t4\">Tuần 4</a></li><li>Giải thích vì sao nuốt <code>CancellationException</code> là lỗi. → <a href=\"#/c/android-chuyen-sau/t5\">Tuần 5</a></li><li>Kill process khi app ở nền, mở lại vẫn đúng trạng thái. → <a href=\"#/c/android-chuyen-sau/t10\">Tuần 10</a></li><li>Upload file lớn tiếp tục được sau khi mất mạng. → <a href=\"#/c/android-chuyen-sau/t12\">Tuần 12–13</a></li><li>Chẩn đoán một chỗ giật bằng Perfetto. → <a href=\"#/c/android-chuyen-sau/t17\">Tuần 17</a></li><li>App tự phục hồi khi Bluetooth bị tắt giữa lúc truyền. → <a href=\"#/c/android-chuyen-sau/t20\">Tuần 20</a></li></ol><h2>Cách học mỗi tuần (12 giờ)</h2>\n<div class=\"table-wrap\"><table><tr><th>Việc</th><th>Giờ</th></tr><tr><td>Lý thuyết: đọc phần tương ứng và nguồn chính</td><td>3</td></tr><tr><td>Code: làm ra kết quả cuối tuần</td><td>6</td></tr><tr><td>Thuật toán: 3 bài</td><td>2</td></tr><tr><td>Tiếng Anh: viết hoặc nói lại điều vừa học</td><td>1</td></tr></table></div>\n<ul><li><b>Có sản phẩm mới tính là xong.</b> Đọc hết tài liệu mà chưa chạy được code thì tuần đó chưa xong.</li><li><b>Kẹt thì kéo thêm tối đa một tuần</b>, sau đó thu nhỏ phạm vi và đi tiếp.</li><li><b>Tự viết trước, hỏi AI sau.</b> Nếu dùng code AI gợi ý, bạn phải giải thích được từng dòng.</li><li><b>Ghi nhật ký lỗi:</b> triệu chứng, nguyên nhân, cách tìm, cách sửa. Đây là nguyên liệu trả lời phỏng vấn.</li></ul><h2>Cần chuẩn bị</h2>\n<ul><li>Máy tính chạy được Android Studio.</li><li>Một điện thoại Android thật từ tuần 7, hai chiếc từ tuần 18. Hai máy phải hỗ trợ BLE, và máy đóng vai camera phải hỗ trợ BLE advertising.</li><li>Tài khoản GitHub.</li></ul><h2>Lưu ý</h2>\n<p>Android thay đổi hằng năm, nhất là quyền và chạy nền. Tài liệu này viết tháng 12/2026. Khi code khác với tài liệu, hãy tin <a href=\"https://developer.android.com\" target=\"_blank\" rel=\"noopener\">developer.android.com</a>.</p><h2>Lịch mẫu một tuần</h2>\n<div class=\"table-wrap\"><table><tr><th>Buổi</th><th>Thời lượng</th><th>Việc</th></tr><tr><td>1</td><td>2 giờ</td><td>Đọc lý thuyết, 1 giờ code thử</td></tr><tr><td>2</td><td>2 giờ</td><td>Đọc phần còn lại, 1 bài thuật toán</td></tr><tr><td>3</td><td>2 giờ</td><td>Code</td></tr><tr><td>4</td><td>3 giờ</td><td>Code, 1 bài thuật toán</td></tr><tr><td>5</td><td>3 giờ</td><td>Hoàn thiện, 1 bài thuật toán, viết hoặc nói tiếng Anh</td></tr></table></div><h2>Tổng kết mỗi tuần</h2>\n<p>Sao chép mẫu này cho từng tuần:</p>\n<div class=\"code\" data-lang=\"markdown\"><pre>### Tuần __ (ngày __ đến __)\n- Số giờ thực tế:\n- Kết quả cuối tuần đã đạt chưa:\n- Lỗi khó nhất, nguyên nhân, cách tìm ra:\n- Điều chưa hiểu:\n- Tuần sau điều chỉnh gì:</pre></div><h2>Khi bị chậm</h2>\n<ol><li>Kéo thêm tối đa một tuần.</li><li>Vẫn kẹt thì thu nhỏ phạm vi, ghi phần bỏ lại vào danh sách làm sau.</li><li>Không bỏ tuần 5, 10, 13, 15, 20. Đây là các tuần quan trọng nhất.</li><li>Có thể rút gọn tuần 16, 22–24 nếu cần ứng tuyển sớm.</li></ol>",
+   "tasks": []
+  },
+  {
+   "id": "du-an",
+   "kind": "page",
+   "no": "★",
+   "title": "Hai dự án cho CV",
+   "eyebrow": "Tra cứu",
+   "heading": "Hai dự án cho CV",
+   "contentHtml": "<p>Làm ít nhưng làm kỹ. Hai dự án này nối với nhau: phần upload của dự án 1 dùng lại trong dự án 2.</p>\n<h2>Dự án 1: Resilient Video Uploader (tuần 7–17)</h2>\n<p><b>Một câu mô tả:</b> app chọn video trong máy và upload tin cậy, tiếp tục được sau khi mất mạng hoặc app bị kill.</p>\n<h3>Phạm vi</h3>\n<ul><li>Chọn video, xem danh sách và chi tiết.</li><li>Upload theo phần, hiện tiến độ, tạm dừng, tiếp tục, hủy, thử lại.</li><li>Sống sót qua mất mạng, process death, khởi động lại máy.</li><li>Kiểm tra SHA-256 khi hoàn tất.</li><li>Notification tiến độ.</li></ul>\n<p><b>Không làm:</b> đăng nhập, chỉnh sửa video, giao diện cầu kỳ.</p>\n<h3>API của server giả</h3>\n<p>Viết bằng ngôn ngữ bạn quen, ví dụ Ktor, chạy trên máy tính.</p>\n<div class=\"table-wrap\"><table><tr><th>Request</th><th>Phản hồi</th></tr><tr><td><code>POST /uploads</code> với <code>{clientId, size, sha256}</code></td><td><code>201 {sessionId, offset: 0}</code>. Gửi lại cùng <code>clientId</code> thì trả phiên cũ</td></tr><tr><td><code>GET /uploads/{id}</code></td><td><code>200 {offset, state}</code>, hoặc <code>404</code> nếu hết hạn</td></tr><tr><td><code>PATCH /uploads/{id}</code>, header <code>Upload-Offset</code></td><td><code>200 {offset}</code>, hoặc <code>409 {offset}</code> nếu offset không khớp</td></tr><tr><td><code>POST /uploads/{id}/complete</code></td><td><code>200</code> nếu hash khớp, <code>422</code> nếu không. Gọi lại vẫn an toàn</td></tr></table></div>\n<p>Thêm chế độ gây lỗi cho server: trả 503 ngẫu nhiên, ngắt giữa chừng, nhận dữ liệu nhưng không trả phản hồi.</p>\n<h3>Trạng thái upload</h3>\n<div class=\"code\" data-lang=\"text\"><pre>PENDING -&gt; RUNNING -&gt; VERIFYING -&gt; DONE\nRUNNING -&gt; PAUSED (người dùng) | WAITING_NETWORK | FAILED\nFAILED, PAUSED -&gt; PENDING\nMọi trạng thái chưa DONE -&gt; CANCELLED</pre></div>\n<h3>Tiêu chí nghiệm thu</h3>\n<ul><li>File 500 MB, ngắt mạng 5 lần, vẫn xong và đúng hash.</li><li>Kill process giữa chừng: tiếp tục từ offset của server, không từ 0.</li><li>Bấm upload hai lần không tạo hai bản.</li><li>Bộ nhớ không tăng theo kích thước file (đọc theo luồng, không nạp cả file).</li><li>CI xanh, có test cho các ca trong <a href=\"#/c/android-chuyen-sau/t15\">Tuần 15: Test</a>.</li></ul>\n<h2>Dự án 2: Mini Body Camera (tuần 18–24)</h2>\n<p><b>Một câu mô tả:</b> một điện thoại làm camera, một điện thoại làm app điều khiển: ghép nối BLE, xem live và tải bằng chứng qua Wi-Fi.</p>\n<h3>Ba bản phát hành</h3>\n<p><b>Bản 1: kết nối (tuần 18–20)</b></p>\n<ul><li>Quét, ghép nối, hiện pin và trạng thái quay.</li><li>Lệnh bắt đầu và dừng quay, có phản hồi.</li><li>Tự kết nối lại. Có test cho state machine.</li></ul>\n<p><b>Bản 2: truyền file (tuần 21)</b></p>\n<ul><li>Liệt kê và tải video qua Wi-Fi, tiếp tục được khi đứt.</li><li>Kiểm tra SHA-256, gắn thẻ và ghi chú, rồi upload bằng code của dự án 1.</li></ul>\n<p><b>Bản 3: live (tuần 22–24)</b></p>\n<ul><li>Xem live, tự nối lại, giới hạn hàng đợi.</li><li>Báo cáo độ trễ: trung vị, xấu nhất, khâu tốn nhất.</li></ul>\n<p>Nếu thiếu thời gian, <b>bản 1 và 2 hoàn chỉnh vẫn tốt hơn cả ba bản dang dở</b>.</p>\n<h3>Giao thức lệnh qua BLE</h3>\n<p><code>version 1 | requestId 2 | command 1 | length 2 | payload</code>, little-endian.</p>\n<div class=\"table-wrap\"><table><tr><th>Lệnh</th><th>Mã</th><th>Phản hồi</th></tr><tr><td>GET_STATUS</td><td><code>0x01</code></td><td>pin, đang quay, dung lượng trống</td></tr><tr><td>START_RECORDING</td><td><code>0x02</code></td><td>OK hoặc mã lỗi</td></tr><tr><td>STOP_RECORDING</td><td><code>0x03</code></td><td>ID video</td></tr><tr><td>OPEN_WIFI</td><td><code>0x04</code></td><td>thông tin mạng tạm, gửi trên kênh đã mã hóa</td></tr></table></div>\n<ul><li><code>requestId</code> ghép phản hồi với lệnh. Camera nhớ các ID gần đây để lệnh gửi lại không chạy hai lần.</li><li><code>version</code> cho phép nâng cấp giao thức mà không làm hỏng app cũ.</li><li>Payload lớn hơn <code>MTU - 3</code> phải tự chia nhỏ và ghép lại.</li></ul>\n<h3>Tính toàn vẹn của bằng chứng</h3>\n<ul><li>Tính hash ngay trên camera khi quay xong, lưu cùng video.</li><li>Không sửa file gốc. Thẻ và ghi chú lưu riêng.</li><li>Ghi lịch sử: ai, làm gì, lúc nào.</li><li>README phải nói rõ giới hạn: đây là dự án học tập, hash không thay chữ ký số và hệ thống này chưa được đánh giá bảo mật.</li></ul>\n<h2>README tiếng Anh cho mỗi dự án</h2>\n<div class=\"code\" data-lang=\"markdown\"><pre># Project name\nOne-sentence description. Demo GIF or video link.\n\n## Why it is hard\nTwo or three real problems this project solves.\n\n## Architecture\nDiagram and data flow.\n\n## Key decisions\nDecision, alternatives considered, trade-off.\n\n## Failure handling\nWhat happens on network loss, process death, duplicate requests.\n\n## Results\nMeasured numbers, device, how they were measured.\n\n## Limitations and next steps\n\n## How to run</pre></div>\n<h2>Trước khi đưa vào CV</h2>\n<ul><li>Người khác clone về chạy được theo README.</li><li>Có video demo dưới 2 phút, gồm cả cảnh gây lỗi và tự phục hồi.</li><li>Không có khóa, mật khẩu, video riêng tư trong repo và lịch sử Git.</li><li>Giải thích được mọi quyết định mà không nhìn code.</li><li>Số liệu là số đo thật.</li></ul>",
+   "tasks": []
+  },
+  {
+   "id": "tu-kiem-tra",
+   "kind": "page",
+   "no": "✓",
+   "title": "Bài tập và tự kiểm tra",
+   "eyebrow": "Tra cứu",
+   "heading": "Bài tập và tự kiểm tra",
+   "contentHtml": "<h2>Kiến thức nền tảng</h2><h3>Câu hỏi tự kiểm tra</h3>\n<details><summary>Vì sao HashMap có thể chậm thành O(n)?</summary><p>Khi nhiều khóa rơi vào cùng một bucket vì hash kém. Java hiện đại chuyển bucket lớn thành cây để giảm ảnh hưởng.</p></details>\n<details><summary>Vì sao TCP không hợp cho live video độ trễ thấp?</summary><p>Một gói bị mất làm các gói sau phải chờ gửi lại, nên hình bị dồn trễ. Live thường chấp nhận mất vài khung hình để luôn xem được hình mới.</p></details>\n<details><summary>Hash khớp có chứng minh video là bản gốc không?</summary><p>Chỉ chứng minh nó giống dữ liệu đã tạo ra mã hash đó. Nếu kẻ sửa file cũng sửa được mã hash thì vô nghĩa, nên cần chữ ký hoặc nơi lưu hash đáng tin.</p></details><h2>Kotlin và concurrency</h2><h3>Bài tập</h3>\n<ol><li><b>Tải nhiều file:</b> 20 file giả, tối đa 3 file cùng lúc (<code>Semaphore</code>), hiện tiến độ, hủy được từng file và tất cả.</li><li><b>Retry:</b> hàm <code>retryWithBackoff</code> chỉ thử lại <code>IOException</code>, tối đa 5 lần, có jitter, hủy được khi đang chờ. Test bằng thời gian ảo của <code>runTest</code>.</li><li><b>Tìm kiếm:</b> <code>debounce</code> 300 ms, gõ chữ mới thì hủy truy vấn cũ.</li></ol><h3>Câu hỏi tự kiểm tra</h3>\n<details><summary>Vì sao tránh GlobalScope?</summary><p>Coroutine không gắn với vòng đời nào nên dễ chạy thừa, leak và khó test. Việc cần sống lâu hơn màn hình thì dùng scope cấp ứng dụng được inject, hoặc WorkManager nếu phải sống qua process death.</p></details>\n<details><summary>launch và async xử lý lỗi khác nhau thế nào?</summary><p><code>launch</code> đẩy lỗi lên cha. <code>async</code> ném lỗi khi <code>await</code>, nhưng nếu là con của một scope thường thì lỗi cũng hủy cha, nên bọc <code>try/catch</code> quanh <code>await</code> là chưa đủ.</p></details>\n<details><summary>Suspend function có tự chạy ở thread nền không?</summary><p>Không. Nó chạy trên dispatcher của nơi gọi. Gọi blocking I/O trong hàm suspend từ main thread vẫn làm đơ UI.</p></details><h2>Android cốt lõi</h2><h3>Bài tập</h3>\n<ol><li>In log tất cả callback khi mở, xoay, bấm Home, quay lại, bấm Back. Giải thích từng thứ tự.</li><li>Cho danh sách video và chi tiết sống sót qua process death.</li><li>Thêm cột vào bảng <code>upload</code>, viết migration và test.</li><li>Đang upload thì lần lượt: bật máy bay, kill process, khởi động lại điện thoại. Upload phải đi tiếp.</li></ol><h3>Câu hỏi tự kiểm tra</h3>\n<details><summary>ViewModel có thay được saved state không?</summary><p>Không. ViewModel sống qua xoay màn hình nhưng mất khi process bị kill.</p></details>\n<details><summary>WorkManager có chạy đúng giờ không?</summary><p>Không đảm bảo. Nó chạy khi đủ điều kiện và hệ thống cho phép. Việc cần đúng thời điểm phải dùng cơ chế khác.</p></details>\n<details><summary>Vì sao không giữ Context của Activity trong repository?</summary><p>Repository thường sống lâu hơn Activity nên gây leak. Nếu cần Context, dùng application context.</p></details><h2>UI và kiến trúc</h2><h3>Bài tập</h3>\n<ol><li>Viết <code>FakeUploadRepository</code> dùng <code>MutableStateFlow</code>. Chạy app bằng fake mà không sửa UI hay ViewModel.</li><li>Viết màn hình ghép nối BLE theo MVI: tắt Bluetooth, thiếu quyền, đang quét, đang kết nối, đã kết nối, lỗi.</li><li>Viết ADR (Architecture Decision Record) nửa trang tiếng Anh: vì sao chọn MVVM hoặc MVI, phương án bị loại, hệ quả.</li></ol><h3>Câu hỏi tự kiểm tra</h3>\n<details><summary>Sự kiện một lần như snackbar nên xử lý thế nào?</summary><p>Cách an toàn là đưa nó vào UiState rồi UI báo lại khi đã hiển thị. Dùng Channel hay SharedFlow gọn hơn nhưng phải hiểu trường hợp sự kiện bị mất khi UI không lắng nghe.</p></details>\n<details><summary>ViewModel có nên giữ Context không?</summary><p>Không giữ Activity Context hay View. Phần cần Context nên nằm sau một interface ở tầng data.</p></details><h2>Chất lượng: test, CI, hiệu năng</h2><h3>Bài tập</h3>\n<ol><li>Cố tình đọc file lớn trên main thread khi cuộn. Tìm bằng Perfetto, sửa, ghi số đo trước và sau.</li><li>Cố tình leak Activity qua một singleton, đọc báo cáo của LeakCanary và giải thích chuỗi tham chiếu.</li><li>Làm một PR có test hỏng để xác nhận CI chặn được.</li></ol>\n<p><b>Mẫu ghi kết quả tối ưu:</b> thiết bị, bản build, kịch bản, số lần đo, trung vị trước, trung vị sau, thay đổi đã làm.</p><h3>Câu hỏi tự kiểm tra</h3>\n<details><summary>Test coverage cao có nghĩa là code tốt không?</summary><p>Không. Nó chỉ cho biết dòng nào đã chạy. Test không kiểm tra kết quả hoặc bỏ sót ca lỗi vẫn cho coverage cao.</p></details>\n<details><summary>Vì sao một test lúc đỗ lúc trượt?</summary><p>Thường do phụ thuộc thời gian thật, thứ tự chạy, trạng thái dùng chung hoặc mạng thật. Sửa nguyên nhân thay vì chạy lại đến khi đỗ.</p></details><h2>BLE và Wi-Fi tới thiết bị</h2><h3>Bài tập</h3>\n<ol><li>Máy A làm peripheral có một service: trạng thái pin (notify), lệnh (write), phản hồi (notify). Máy B quét và kết nối.</li><li>Gửi 100 lệnh liên tiếp. Mỗi lệnh có đúng một phản hồi, không mất, không lẫn.</li><li>Tắt Bluetooth, đi ra xa, kill app camera. Máy B phải tự phục hồi và UI hiện đúng trạng thái.</li><li>Tải file 500 MB qua Wi-Fi, ngắt giữa chừng, tiếp tục và so SHA-256.</li></ol><h3>Câu hỏi tự kiểm tra</h3>\n<details><summary>Đã gọi setCharacteristicNotification mà không nhận được dữ liệu, vì sao?</summary><p>Thường là chưa ghi CCCD, ghi thất bại, hoặc thao tác ghi bị chồng lên thao tác khác. Hàm đó chỉ bật ở phía điện thoại.</p></details>\n<details><summary>Notify hay indicate?</summary><p>Notify nhanh hơn, không có xác nhận ở tầng ATT. Indicate có xác nhận nhưng chậm hơn. Dữ liệu thường xuyên như pin dùng notify, sự kiện quan trọng cân nhắc indicate hoặc xác nhận ở tầng ứng dụng.</p></details>\n<details><summary>Bonding có đủ để tin thiết bị không?</summary><p>Không hẳn. Kiểu ghép \"Just Works\" không chống được kẻ đứng giữa. Sản phẩm nghiêm túc cần xác thực thêm ở tầng ứng dụng.</p></details><h2>Video và live view</h2><h3>Bài tập</h3>\n<ol><li>Quay MP4 bằng CameraX, phát lại bằng Media3.</li><li>Mã hóa H.264 bằng MediaCodec và ghi MP4 bằng <code>MediaMuxer</code>. File phải phát được trên máy tính.</li><li>Truyền live giữa hai máy, kết nối lại được khi mất mạng.</li><li>Đo độ trễ, tìm khâu lớn nhất, giảm nó và ghi số đo trước, sau.</li></ol><h3>Câu hỏi tự kiểm tra</h3>\n<details><summary>Người xem mới vào thấy màn hình đen vài giây, vì sao?</summary><p>Thường là đang chờ IDR, hoặc chưa nhận SPS/PPS. Yêu cầu IDR ngay khi có kết nối mới và gửi lại cấu hình.</p></details>\n<details><summary>Live càng xem càng trễ, vì sao?</summary><p>Một khâu xử lý chậm hơn tốc độ vào nên hàng đợi dài dần. Cần giới hạn hàng đợi, bỏ khung cũ hoặc giảm bitrate.</p></details>",
+   "tasks": []
+  },
+  {
+   "id": "nguon-hoc",
+   "kind": "page",
+   "no": "¶",
+   "title": "Nguồn học",
+   "eyebrow": "Tra cứu",
+   "heading": "Nguồn học",
+   "contentHtml": "<h2>Kiến thức nền tảng</h2><ul><li>Thuật toán: <i>Grokking Algorithms</i>, sau đó <a href=\"https://neetcode.io/\" target=\"_blank\" rel=\"noopener\">NeetCode</a></li><li>Hệ điều hành: <a href=\"https://pages.cs.wisc.edu/~remzi/OSTEP/\" target=\"_blank\" rel=\"noopener\">Operating Systems: Three Easy Pieces</a>, ưu tiên phần concurrency</li><li>Mạng: <i>Computer Networking: A Top-Down Approach</i>, ưu tiên chương ứng dụng và vận chuyển</li><li>Thiết kế: <i>Head First Design Patterns</i></li><li>Git: <a href=\"https://git-scm.com/book/en/v2\" target=\"_blank\" rel=\"noopener\">Pro Git</a></li></ul><h2>Kotlin và concurrency</h2><ul><li><a href=\"https://kotlinlang.org/docs/home.html\" target=\"_blank\" rel=\"noopener\">Kotlin docs</a> và <a href=\"https://kotlinlang.org/docs/koans.html\" target=\"_blank\" rel=\"noopener\">Kotlin Koans</a></li><li><a href=\"https://kotlinlang.org/docs/coroutines-guide.html\" target=\"_blank\" rel=\"noopener\">Coroutines guide</a></li><li><a href=\"https://developer.android.com/kotlin/coroutines/coroutines-best-practices\" target=\"_blank\" rel=\"noopener\">Coroutines best practices trên Android</a></li></ul><h2>Android cốt lõi</h2><ul><li><a href=\"https://developer.android.com/guide/components/activities/activity-lifecycle\" target=\"_blank\" rel=\"noopener\">Activity lifecycle</a></li><li><a href=\"https://developer.android.com/topic/libraries/architecture/saving-states\" target=\"_blank\" rel=\"noopener\">Lưu trạng thái UI</a></li><li><a href=\"https://developer.android.com/training/data-storage/room\" target=\"_blank\" rel=\"noopener\">Room</a></li><li><a href=\"https://developer.android.com/develop/background-work/background-tasks\" target=\"_blank\" rel=\"noopener\">Công việc chạy nền</a></li><li><a href=\"https://developer.android.com/develop/background-work/background-tasks/data-transfer-options\" target=\"_blank\" rel=\"noopener\">Lựa chọn truyền dữ liệu</a></li></ul><h2>UI và kiến trúc</h2><ul><li><a href=\"https://developer.android.com/develop/ui/compose/documentation\" target=\"_blank\" rel=\"noopener\">Compose</a></li><li><a href=\"https://developer.android.com/develop/ui/compose/side-effects\" target=\"_blank\" rel=\"noopener\">Side effects trong Compose</a></li><li><a href=\"https://developer.android.com/topic/architecture\" target=\"_blank\" rel=\"noopener\">Hướng dẫn kiến trúc</a></li><li><a href=\"https://github.com/android/nowinandroid\" target=\"_blank\" rel=\"noopener\">Now in Android</a>: app mẫu của Google, đọc để tham khảo cách chia module</li></ul><h2>Chất lượng: test, CI, hiệu năng</h2><ul><li><a href=\"https://developer.android.com/training/testing\" target=\"_blank\" rel=\"noopener\">Test trên Android</a></li><li><a href=\"https://developer.android.com/kotlin/coroutines/test\" target=\"_blank\" rel=\"noopener\">Test coroutines</a></li><li><a href=\"https://developer.android.com/topic/performance\" target=\"_blank\" rel=\"noopener\">Hiệu năng app</a></li><li><a href=\"https://perfetto.dev/docs/\" target=\"_blank\" rel=\"noopener\">Perfetto</a></li><li><a href=\"https://square.github.io/leakcanary/\" target=\"_blank\" rel=\"noopener\">LeakCanary</a></li></ul><h2>BLE và Wi-Fi tới thiết bị</h2><ul><li><a href=\"https://developer.android.com/develop/connectivity/bluetooth/ble/ble-overview\" target=\"_blank\" rel=\"noopener\">BLE trên Android</a></li><li><a href=\"https://developer.android.com/develop/connectivity/bluetooth/bt-permissions\" target=\"_blank\" rel=\"noopener\">Quyền Bluetooth</a></li><li><a href=\"https://developer.android.com/develop/connectivity/wifi/wifi-bootstrap\" target=\"_blank\" rel=\"noopener\">Wi-Fi Network Request API</a></li><li><a href=\"https://developer.android.com/privacy-and-security/keystore\" target=\"_blank\" rel=\"noopener\">Android Keystore</a></li><li>App <b>nRF Connect</b> của Nordic: xem service và thử đọc ghi khi gỡ lỗi</li></ul><h2>Video và live view</h2><ul><li><a href=\"https://developer.android.com/media/camera/camerax\" target=\"_blank\" rel=\"noopener\">CameraX</a></li><li><a href=\"https://developer.android.com/media/media3\" target=\"_blank\" rel=\"noopener\">Media3</a></li><li><a href=\"https://developer.android.com/reference/android/media/MediaCodec\" target=\"_blank\" rel=\"noopener\">MediaCodec</a></li><li><a href=\"https://webrtc.org/\" target=\"_blank\" rel=\"noopener\">WebRTC</a></li></ul><h2>Chuẩn bị phỏng vấn</h2><ul><li><a href=\"https://neetcode.io/\" target=\"_blank\" rel=\"noopener\">NeetCode</a></li><li><a href=\"https://developer.android.com/topic/architecture\" target=\"_blank\" rel=\"noopener\">Hướng dẫn kiến trúc Android</a></li><li><a href=\"https://github.com/weeeBox/mobile-system-design\" target=\"_blank\" rel=\"noopener\">Mobile System Design</a></li></ul>",
+   "tasks": []
+  }
+ ]
+}
