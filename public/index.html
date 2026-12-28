@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learn Academy</title>
+<meta name="description" content="Các khoá tự học có checklist và theo dõi tiến độ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/styles.css?v=4">
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/">Learn <span>·</span> Academy</a>
+    <div class="overall" id="overall" hidden>
+      <div class="bar"><i id="overallBar"></i></div>
+      <span class="overall-num" id="overallNum"></span>
+    </div>
+    <div class="spacer" id="spacer"></div>
+    <span class="sync" id="sync" data-s="local" hidden></span>
+    <a class="toplink" id="adminLink" href="#/admin" hidden>Quản trị</a>
+    <div class="auth" id="auth"></div>
+  </div>
+</div>
+<div id="app"><p class="single loading">Đang tải…</p></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+{
+  "id": "data-engineer-claude",
+  "title": "Data Engineer cùng Claude",
+  "heroHtml": "Làm Data Engineer<br>cùng <em>Claude</em>",
+  "eyebrow": "Khoá tự học · 11 module · ~4 tuần buổi tối",
+  "description": "Bạn sẽ dựng một pipeline dữ liệu thật cho một nhà sách online giả lập: sinh dữ liệu bẩn, nạp vào DuckDB, biến đổi bằng dbt, kiểm thử, tự động hoá, rồi dùng Claude API để phân tích đánh giá của khách. Claude Code làm cặp đôi lập trình với bạn ở mọi bước. Bạn vẫn là người quyết định và kiểm chứng.",
+  "level": "Trung cấp",
+  "duration": "~4 tuần",
+  "tags": [
+    "DuckDB",
+    "dbt",
+    "Claude Code",
+    "Claude API"
+  ],
+  "order": 1,
+  "published": true,
+  "overviewHtml": "<h2>Pipeline bạn sẽ xây</h2>\n  <div class=\"pipe-wrap\">\n    <svg class=\"pipe\" viewBox=\"0 0 900 220\" role=\"img\" aria-label=\"Sơ đồ pipeline: file CSV nguồn, nạp vào raw trong DuckDB, dbt staging, marts, làm giàu bằng Claude API, dashboard\">\n      <defs>\n        <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"var(--muted)\"/></marker>\n      </defs>\n      <g fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.4\" marker-end=\"url(#arr)\">\n        <line x1=\"128\" y1=\"70\" x2=\"160\" y2=\"70\"/>\n        <line x1=\"288\" y1=\"70\" x2=\"320\" y2=\"70\"/>\n        <line x1=\"448\" y1=\"70\" x2=\"480\" y2=\"70\"/>\n        <line x1=\"608\" y1=\"70\" x2=\"640\" y2=\"70\"/>\n        <line x1=\"768\" y1=\"70\" x2=\"790\" y2=\"70\"/>\n      </g>\n      <g>\n        <rect x=\"20\" y=\"40\" width=\"108\" height=\"60\" rx=\"8\" fill=\"var(--surface-2)\" stroke=\"var(--line)\"/>\n        <text x=\"74\" y=\"66\" text-anchor=\"middle\" font-weight=\"600\" font-size=\"13\">Nguồn</text>\n        <text x=\"74\" y=\"84\" text-anchor=\"middle\" class=\"t-mono\">orders_*.csv</text>\n\n        <rect x=\"160\" y=\"40\" width=\"128\" height=\"60\" rx=\"8\" fill=\"var(--surface)\" stroke=\"var(--bronze)\" stroke-width=\"2\"/>\n        <text x=\"224\" y=\"66\" text-anchor=\"middle\" font-weight=\"600\" font-size=\"13\">raw · bronze</text>\n        <text x=\"224\" y=\"84\" text-anchor=\"middle\" class=\"t-mono\">load_raw.py</text>\n\n        <rect x=\"320\" y=\"40\" width=\"128\" height=\"60\" rx=\"8\" fill=\"var(--surface)\" stroke=\"var(--silver)\" stroke-width=\"2\"/>\n        <text x=\"384\" y=\"66\" text-anchor=\"middle\" font-weight=\"600\" font-size=\"13\">staging · silver</text>\n        <text x=\"384\" y=\"84\" text-anchor=\"middle\" class=\"t-mono\">stg_*.sql (dbt)</text>\n\n        <rect x=\"480\" y=\"40\" width=\"128\" height=\"60\" rx=\"8\" fill=\"var(--surface)\" stroke=\"var(--gold)\" stroke-width=\"2\"/>\n        <text x=\"544\" y=\"66\" text-anchor=\"middle\" font-weight=\"600\" font-size=\"13\">marts · gold</text>\n        <text x=\"544\" y=\"84\" text-anchor=\"middle\" class=\"t-mono\">fct_ / dim_</text>\n\n        <rect x=\"640\" y=\"40\" width=\"128\" height=\"60\" rx=\"8\" fill=\"var(--surface)\" stroke=\"var(--claude)\" stroke-width=\"2\"/>\n        <text x=\"704\" y=\"66\" text-anchor=\"middle\" font-weight=\"600\" font-size=\"13\">enrich</text>\n        <text x=\"704\" y=\"84\" text-anchor=\"middle\" class=\"t-mono\">Claude API</text>\n\n        <rect x=\"792\" y=\"40\" width=\"90\" height=\"60\" rx=\"8\" fill=\"var(--surface-2)\" stroke=\"var(--line)\"/>\n        <text x=\"837\" y=\"66\" text-anchor=\"middle\" font-weight=\"600\" font-size=\"13\">Dashboard</text>\n        <text x=\"837\" y=\"84\" text-anchor=\"middle\" class=\"t-mono\">BI</text>\n      </g>\n      <g stroke=\"var(--claude)\" stroke-dasharray=\"3 3\" stroke-width=\"1\">\n        <line x1=\"74\" y1=\"100\" x2=\"74\" y2=\"130\"/><line x1=\"224\" y1=\"100\" x2=\"224\" y2=\"130\"/><line x1=\"384\" y1=\"100\" x2=\"384\" y2=\"130\"/>\n        <line x1=\"544\" y1=\"100\" x2=\"544\" y2=\"130\"/><line x1=\"704\" y1=\"100\" x2=\"704\" y2=\"130\"/><line x1=\"837\" y1=\"100\" x2=\"837\" y2=\"130\"/>\n      </g>\n      <g text-anchor=\"middle\">\n        <text x=\"74\" y=\"148\" class=\"t-claude\">sinh dữ liệu</text><text x=\"74\" y=\"163\" class=\"t-small\">profiling · M2</text>\n        <text x=\"224\" y=\"148\" class=\"t-claude\">viết ingest</text><text x=\"224\" y=\"163\" class=\"t-small\">idempotent · M3</text>\n        <text x=\"384\" y=\"148\" class=\"t-claude\">viết model + test</text><text x=\"384\" y=\"163\" class=\"t-small\">dbt · M4–M5</text>\n        <text x=\"544\" y=\"148\" class=\"t-claude\">tối ưu, review</text><text x=\"544\" y=\"163\" class=\"t-small\">SQL · M6</text>\n        <text x=\"704\" y=\"148\" class=\"t-claude\">LLM trong pipeline</text><text x=\"704\" y=\"163\" class=\"t-small\">structured output · M9</text>\n        <text x=\"837\" y=\"148\" class=\"t-claude\">dựng báo cáo</text><text x=\"837\" y=\"163\" class=\"t-small\">capstone · M10</text>\n      </g>\n      <text x=\"20\" y=\"200\" class=\"t-small\">Đường nét đứt màu cam: chỗ Claude Code tham gia. Tự động hoá (M7) và mở rộng Claude bằng MCP, Skills, Hooks (M8) bao quanh toàn bộ pipeline.</text>\n    </svg>\n  </div>\n\n  <h2>Lộ trình 4 tuần</h2>\n  <p>Mỗi tuần khoảng 5–7 giờ. Đi chậm cũng được, quan trọng là tự gõ lệnh và đọc kỹ mọi thứ Claude viết ra.</p>\n  <div class=\"weeks\">\n    <div class=\"week\"><b>Tuần 1 · Nền móng</b><span>M0 cài đặt, M1 cách làm việc với Claude Code, M2 sinh và khám phá dữ liệu.</span></div>\n    <div class=\"week\"><b>Tuần 2 · Pipeline lõi</b><span>M3 ingestion idempotent, M4 transform bằng dbt.</span></div>\n    <div class=\"week\"><b>Tuần 3 · Tin cậy được</b><span>M5 data quality, M6 debug và tối ưu SQL, M7 tự động hoá.</span></div>\n    <div class=\"week\"><b>Tuần 4 · Nâng cao</b><span>M8 MCP, Skills, Hooks; M9 Claude API trong pipeline; M10 capstone.</span></div>\n  </div>",
+  "units": [
+    {
+      "id": "m0",
+      "kind": "module",
+      "no": "M0",
+      "title": "Cài đặt môi trường",
+      "blurb": "Claude Code, uv, DuckDB, dbt và khung dự án bookshop-data.",
+      "eyebrow": "Module 0 · Tuần 1",
+      "heading": "Cài đặt môi trường",
+      "ledeHtml": "Một máy Mac, một terminal và khoảng 45 phút. Cuối module bạn có dự án <code>bookshop-data</code> chạy được và đã mở Claude Code trong đó.",
+      "chips": [
+        "45 phút",
+        "macOS · Python 3.11+"
+      ],
+      "contentHtml": "<h2>Bộ công cụ</h2>\n  <div class=\"table-wrap\"><table>\n    <tr><th>Công cụ</th><th>Vai trò</th><th>Vì sao chọn</th></tr>\n    <tr><td><b>Claude Code</b></td><td>Cặp đôi lập trình: đọc file, chạy lệnh, sửa code</td><td>Làm việc ngay trong repo, thấy được dữ liệu thật</td></tr>\n    <tr><td><b>uv</b></td><td>Quản lý Python và thư viện</td><td>Nhanh, một lệnh tạo môi trường tái lập được</td></tr>\n    <tr><td><b>DuckDB</b></td><td>Data warehouse chạy trong một file</td><td>SQL chuẩn, đọc CSV/Parquet trực tiếp, không cần server</td></tr>\n    <tr><td><b>dbt-duckdb</b></td><td>Transform bằng SQL có version, test, lineage</td><td>Chuẩn công nghiệp, kỹ năng mang sang Snowflake/BigQuery được</td></tr>\n    <tr><td><b>Anthropic SDK</b></td><td>Gọi Claude API trong pipeline</td><td>Dùng ở Module 9</td></tr>\n  </table></div>\n\n  <h2>Cài đặt</h2>\n  <div class=\"code\" data-lang=\"bash\"><pre><span class=\"c\"># Claude Code (bỏ qua nếu đã dùng trong app Claude desktop)</span>\ncurl -fsSL https://claude.ai/install.sh | bash\n\n<span class=\"c\"># Python toolchain và tiện ích</span>\ncurl -LsSf https://astral.sh/uv/install.sh | sh\nbrew install duckdb jq</pre></div>\n\n  <h2>Khung dự án</h2>\n  <div class=\"code\" data-lang=\"bash\"><pre>uv init bookshop-data &amp;&amp; cd bookshop-data\nuv add duckdb pandas faker dbt-duckdb anthropic pydantic\nuv add --dev pytest sqlfluff\nmkdir -p data/raw ingest enrich tests docs scripts\nprintf \"warehouse.duckdb\\n.env\\ndata/raw/\\n\" &gt;&gt; .gitignore\ngit init &amp;&amp; git add -A &amp;&amp; git commit -m \"chore: khởi tạo dự án\"\nclaude</pre></div>\n\n  <p>Cấu trúc đích sau cả khoá học:</p>\n  <div class=\"code\" data-lang=\"text\"><pre>bookshop-data/\n├── CLAUDE.md              <span class=\"c\"># \"bộ nhớ dự án\" cho Claude (M1)</span>\n├── .claude/               <span class=\"c\"># settings, skills, agents, hooks (M1, M8)</span>\n├── data/raw/              <span class=\"c\"># CSV nguồn (M2)</span>\n├── ingest/load_raw.py     <span class=\"c\"># nạp raw (M3)</span>\n├── transform/             <span class=\"c\"># dự án dbt (M4–M6)</span>\n├── enrich/                <span class=\"c\"># Claude API (M9)</span>\n├── tests/                 <span class=\"c\"># pytest (M3, M5)</span>\n├── Makefile               <span class=\"c\"># chạy toàn pipeline (M7)</span>\n└── warehouse.duckdb       <span class=\"c\"># kho dữ liệu, không commit</span></pre></div>\n\n  <div class=\"note tip\"><b>Mẹo</b>Nếu bạn dùng app Claude desktop, mở thư mục <code>bookshop-data</code> làm project folder để Claude làm việc trực tiếp trong đó.</div>\n\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt đầu tiên</span></div><pre>Kiểm tra môi trường giúp mình: chạy `uv run python -c \"import duckdb, dbt, anthropic; print('ok')\"`, `duckdb --version`, `uv run dbt --version`. Báo lại phiên bản từng công cụ và chỉ ra cái nào thiếu. Đừng cài thêm gì khi chưa hỏi mình.</pre></div>",
+      "tasks": [
+        {
+          "id": "m0.install",
+          "html": "Cài xong uv, DuckDB CLI, jq; <code>claude</code> mở được trong terminal hoặc app"
+        },
+        {
+          "id": "m0.project",
+          "html": "Tạo dự án <code>bookshop-data</code> với đủ thư viện và commit đầu tiên"
+        },
+        {
+          "id": "m0.verify",
+          "html": "Chạy prompt kiểm tra môi trường, mọi thứ báo ok"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "kind": "module",
+      "no": "M1",
+      "title": "Làm việc với Claude Code",
+      "blurb": "CLAUDE.md, quyền, plan mode và vòng lặp Khám phá → Kế hoạch → Code → Kiểm chứng.",
+      "eyebrow": "Module 1 · Tuần 1",
+      "heading": "Làm việc với Claude Code",
+      "ledeHtml": "Claude Code không phải ô chat sinh code để copy. Nó đọc repo, chạy lệnh, thấy kết quả và tự sửa. Module này dạy bạn đặt luật chơi để nó làm việc như một kỹ sư dữ liệu cẩn thận.",
+      "chips": [
+        "1,5 giờ",
+        "Nền tảng cho mọi module sau"
+      ],
+      "contentHtml": "<h2>Vòng lặp làm việc chuẩn</h2>\n  <ol>\n    <li><b>Khám phá:</b> bảo Claude đọc file, xem schema, chạy query thử. Chưa cho sửa gì.</li>\n    <li><b>Kế hoạch:</b> dùng <b>plan mode</b> (Shift+Tab trong terminal, hoặc chọn chế độ Plan ở ô chat của app). Claude chỉ đề xuất, bạn duyệt hoặc chỉnh.</li>\n    <li><b>Code:</b> cho Claude thực hiện theo kế hoạch đã duyệt.</li>\n    <li><b>Kiểm chứng:</b> yêu cầu chạy test, đếm dòng, so sánh số liệu. Không chấp nhận \"chắc là đúng\".</li>\n    <li><b>Commit:</b> mỗi bước nhỏ một commit, để dễ quay lui.</li>\n  </ol>\n\n  <h2>CLAUDE.md: bộ nhớ của dự án</h2>\n  <p>Claude đọc file <code>CLAUDE.md</code> ở gốc repo mỗi khi bắt đầu phiên. Đây là nơi ghi quy ước, lệnh hay dùng và những điều cấm. Gõ <code>/init</code> để Claude tự soạn bản nháp, sau đó bạn sửa lại cho đúng ý.</p>\n  <div class=\"code\" data-lang=\"markdown · CLAUDE.md\"><pre># bookshop-data\n\nPipeline dữ liệu cho nhà sách online (dữ liệu giả lập, dùng để học).\n\n## Stack\n- Python quản lý bằng uv; luôn chạy qua `uv run ...`\n- Kho: DuckDB tại `warehouse.duckdb`\n- Transform: dbt-duckdb trong `transform/`\n\n## Lệnh\n- Nạp raw: `uv run python ingest/load_raw.py`\n- Build + test dbt: `uv run dbt build --project-dir transform --profiles-dir transform`\n- Test Python: `uv run pytest -q`\n\n## Quy ước dữ liệu\n- Tên bảng/cột snake_case. Tiền tệ là VND kiểu BIGINT, cột kết thúc bằng `_vnd`\n- Timestamp lưu UTC, cột kết thúc bằng `_at`\n- Lớp: raw (nguyên trạng, all varchar) → staging `stg_` → intermediate `int_` → marts `fct_`/`dim_`\n- Mọi model có test `unique` + `not_null` cho khoá chính\n- Không `SELECT *` trong marts\n\n## Quy tắc an toàn\n- Không bao giờ đọc hoặc in nội dung `.env`\n- Không xoá file trong `data/raw/`\n- Trước khi khẳng định số liệu, phải chạy query và dán kết quả</pre></div>\n\n  <h2>Quyền: cho phép cái an toàn, chặn cái nguy hiểm</h2>\n  <p>Để đỡ phải bấm duyệt liên tục, cho phép trước các lệnh chỉ đọc hoặc chạy test. File <code>.claude/settings.json</code> được commit cùng repo:</p>\n  <div class=\"code\" data-lang=\"json · .claude/settings.json\"><pre>{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(uv run dbt:*)\",\n      \"Bash(uv run pytest:*)\",\n      \"Bash(duckdb:*)\",\n      \"Bash(git diff:*)\",\n      \"Bash(git status)\"\n    ],\n    \"deny\": [\n      \"Read(./.env)\",\n      \"Bash(rm -rf:*)\"\n    ]\n  }\n}</pre></div>\n\n  <h2>Quản lý ngữ cảnh</h2>\n  <ul>\n    <li><code>/clear</code> khi chuyển sang việc không liên quan. Ngữ cảnh sạch thì Claude ít nhầm hơn.</li>\n    <li><code>/compact</code> khi phiên dài mà vẫn cần giữ mạch.</li>\n    <li>Nhắc file bằng <code>@</code> (ví dụ <code>@transform/models/staging/stg_orders.sql</code>) để Claude đọc đúng chỗ.</li>\n    <li>Cho Claude <b>tiêu chí hoàn thành có thể kiểm chứng</b>: \"xong khi <code>dbt build</code> pass và số dòng fct_orders bằng số order_id duy nhất trong raw\".</li>\n  </ul>\n\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu · plan mode</span></div><pre>Mình muốn thêm một script scripts/row_counts.py in ra số dòng của mọi bảng trong warehouse.duckdb, nhóm theo schema. Lên kế hoạch trước: file nào sẽ tạo, hàm nào, cách xử lý khi file DB chưa tồn tại. Chưa viết code.</pre></div>\n\n  <div class=\"note warn\"><b>Bẫy hay gặp</b>Prompt mơ hồ kiểu \"làm cho pipeline tốt hơn\" khiến Claude sửa lan man. Hãy nêu rõ phạm vi (file nào), ràng buộc (không đổi schema) và cách kiểm chứng.</div>",
+      "tasks": [
+        {
+          "id": "m1.claudemd",
+          "html": "Chạy <code>/init</code>, chỉnh CLAUDE.md theo mẫu và commit"
+        },
+        {
+          "id": "m1.perms",
+          "html": "Tạo <code>.claude/settings.json</code> với allow/deny hợp lý"
+        },
+        {
+          "id": "m1.plan",
+          "html": "Dùng plan mode cho task row_counts.py, sửa kế hoạch ít nhất một lần rồi mới cho code"
+        },
+        {
+          "id": "m1.verify",
+          "html": "Yêu cầu Claude chạy script và chứng minh kết quả, rồi commit"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "kind": "module",
+      "no": "M2",
+      "title": "Sinh và khám phá dữ liệu",
+      "blurb": "Tạo dữ liệu bẩn có chủ đích, profiling bằng DuckDB, viết data dictionary.",
+      "eyebrow": "Module 2 · Tuần 1",
+      "heading": "Sinh và khám phá dữ liệu",
+      "ledeHtml": "Dữ liệu thật luôn bẩn. Ta cố ý cài lỗi vào dữ liệu giả lập, rồi luyện cách cùng Claude phát hiện chúng. Các lỗi này sẽ là mục tiêu cho test ở Module 5.",
+      "chips": [
+        "2 giờ",
+        "DuckDB · Faker"
+      ],
+      "contentHtml": "<h2>Bước 1 · Sinh dữ liệu có lỗi cài sẵn</h2>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Viết scripts/generate_seed.py dùng Faker locale vi_VN, seed cố định 42, sinh vào data/raw/:\n- customers_2026-11-01.csv: 5.000 khách (customer_id, full_name, email, city, created_at)\n- orders_2026-11-01.csv: 50.000 đơn (order_id, customer_id, order_ts, status, amount_vnd, payment_method)\n- reviews_2026-11-01.csv: 8.000 đánh giá tiếng Việt tự nhiên (review_id, order_id, rating 1-5, review_text, created_at)\n\nCố ý cài các lỗi sau và ghi danh sách lỗi vào docs/injected_defects.md:\n1. ~0,5% order_id bị trùng\n2. ~1% amount_vnd âm hoặc bằng 0\n3. ~2% order_ts có múi giờ +07:00, phần còn lại là UTC không ghi múi giờ\n4. ~1% orders có customer_id không tồn tại\n5. status viết không đồng nhất (paid, PAID, Paid)\n6. ~3% review_text rỗng\n\nChạy script, sau đó đếm số dòng mỗi file để chứng minh.</pre></div>\n\n  <h2>Bước 2 · Profiling bằng DuckDB</h2>\n  <p>DuckDB đọc CSV trực tiếp. Lệnh <code>SUMMARIZE</code> cho ngay kiểu dữ liệu, min, max, số giá trị khác nhau và tỉ lệ null của từng cột.</p>\n  <div class=\"code\" data-lang=\"sql · duckdb\"><pre>SUMMARIZE SELECT * FROM read_csv('data/raw/orders_*.csv', union_by_name = true);\n\n<span class=\"c\">-- order_id trùng</span>\nSELECT order_id, count(*) AS n\nFROM read_csv('data/raw/orders_*.csv')\nGROUP BY order_id HAVING count(*) &gt; 1\nORDER BY n DESC LIMIT 10;\n\n<span class=\"c\">-- các biến thể của status</span>\nSELECT status, count(*) FROM read_csv('data/raw/orders_*.csv') GROUP BY ALL ORDER BY 2 DESC;</pre></div>\n\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Profile 3 file trong data/raw bằng DuckDB CLI. Với mỗi cột: kiểu dữ liệu suy ra, % null, số giá trị khác nhau, min/max, và mọi điểm bất thường. Mỗi nhận định phải kèm câu query bạn đã chạy và kết quả. Ghi lại thành docs/data_dictionary.md (bảng markdown cho từng file, thêm mục \"Vấn đề chất lượng phát hiện được\"). Chưa đọc docs/injected_defects.md.</pre></div>\n\n  <div class=\"note tip\"><b>Bài tập kiểm tra chéo</b>Sau khi Claude viết xong data dictionary, mới mở <code>docs/injected_defects.md</code> và so sánh. Lỗi nào Claude bỏ sót? Vì sao? Ghi vào ô Ghi chú bên dưới.</div>\n\n  <div class=\"note warn\"><b>Bẫy hay gặp</b>Nếu không yêu cầu \"kèm query và kết quả\", mô hình ngôn ngữ có thể đưa ra con số nghe hợp lý nhưng chưa từng được tính. Luôn bắt Claude chạy rồi mới kết luận.</div>",
+      "tasks": [
+        {
+          "id": "m2.seed",
+          "html": "Sinh 3 file CSV và <code>docs/injected_defects.md</code>"
+        },
+        {
+          "id": "m2.summarize",
+          "html": "Tự tay chạy <code>SUMMARIZE</code> trong DuckDB CLI và đọc hiểu từng cột"
+        },
+        {
+          "id": "m2.dict",
+          "html": "Có <code>docs/data_dictionary.md</code> với query chứng minh cho mỗi nhận định"
+        },
+        {
+          "id": "m2.crosscheck",
+          "html": "So sánh với danh sách lỗi cài sẵn, ghi lại lỗi bị bỏ sót"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "kind": "module",
+      "no": "M3",
+      "title": "Ingestion idempotent",
+      "blurb": "Nạp file mới vào raw, chạy lại không trùng, xử lý schema drift.",
+      "eyebrow": "Module 3 · Tuần 2",
+      "heading": "Ingestion idempotent",
+      "ledeHtml": "Một job nạp dữ liệu tốt có thể chạy lại bao nhiêu lần cũng cho cùng kết quả. Đó là <b>idempotency</b>, tính chất quan trọng nhất của pipeline khi có sự cố và phải chạy lại.",
+      "chips": [
+        "2 giờ",
+        "Python · DuckDB"
+      ],
+      "contentHtml": "<h2>Các kiểu nạp</h2>\n  <div class=\"table-wrap\"><table>\n    <tr><th>Kiểu</th><th>Cách làm</th><th>Khi nào dùng</th></tr>\n    <tr><td>Full refresh</td><td>Xoá và nạp lại toàn bộ</td><td>Bảng nhỏ, nguồn không có mốc thời gian</td></tr>\n    <tr><td>Append theo file</td><td>Ghi nhận file đã nạp trong load log, chỉ nạp file mới</td><td>Nguồn đổ file theo ngày (bài này)</td></tr>\n    <tr><td>Incremental theo watermark</td><td>Lưu <code>max(updated_at)</code>, lần sau lấy phần lớn hơn</td><td>Nguồn là database hoặc API có cột cập nhật</td></tr>\n  </table></div>\n\n  <h2>Code tham chiếu</h2>\n  <p>Đây là phiên bản đã chạy thử với DuckDB 2.0. Bạn nên để Claude tự viết trước theo prompt bên dưới, rồi so sánh.</p>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Viết ingest/load_raw.py nạp các file data/raw/{orders,customers,reviews}_*.csv vào schema raw của warehouse.duckdb.\nYêu cầu:\n- Lớp raw giữ nguyên trạng: mọi cột là VARCHAR, thêm _source_file và _loaded_at\n- Có bảng raw._load_log ghi file đã nạp; chạy lại không nạp trùng\n- Mỗi file nạp trong một transaction, lỗi thì rollback\nSau đó viết tests/test_load_raw.py chứng minh: chạy 2 lần liên tiếp thì số dòng không đổi; thêm 1 file mới thì chỉ file đó được nạp. Test dùng thư mục tạm, không đụng warehouse.duckdb thật.</pre></div>\n\n  <div class=\"code\" data-lang=\"python · ingest/load_raw.py\"><pre>from pathlib import Path\nimport duckdb\n\nDB = \"warehouse.duckdb\"\nRAW = Path(\"data/raw\")\n\ndef load_new_files(con, pattern: str, table: str) -&gt; int:\n    con.execute(\"CREATE SCHEMA IF NOT EXISTS raw\")\n    con.execute(\"\"\"\n        CREATE TABLE IF NOT EXISTS raw._load_log (\n            file_name    VARCHAR PRIMARY KEY,\n            target_table VARCHAR,\n            row_count    BIGINT,\n            loaded_at    TIMESTAMP DEFAULT current_timestamp\n        )\"\"\")\n    done = {r[0] for r in con.execute(\"SELECT file_name FROM raw._load_log\").fetchall()}\n    loaded = 0\n    for f in sorted(RAW.glob(pattern)):\n        if f.name in done:\n            continue\n        con.execute(\"BEGIN TRANSACTION\")\n        try:\n            con.execute(f\"\"\"\n                CREATE TABLE IF NOT EXISTS raw.{table} AS\n                SELECT *, ''::VARCHAR AS _source_file, current_timestamp AS _loaded_at\n                FROM read_csv('{f}', all_varchar = true) LIMIT 0\"\"\")\n            con.execute(f\"\"\"\n                INSERT INTO raw.{table} BY NAME\n                SELECT *, '{f.name}' AS _source_file, current_timestamp AS _loaded_at\n                FROM read_csv('{f}', all_varchar = true)\"\"\")\n            n = con.execute(\n                f\"SELECT count(*) FROM raw.{table} WHERE _source_file = ?\", [f.name]\n            ).fetchone()[0]\n            con.execute(\n                \"INSERT INTO raw._load_log (file_name, target_table, row_count) VALUES (?, ?, ?)\",\n                [f.name, table, n],\n            )\n            con.execute(\"COMMIT\")\n            loaded += 1\n        except Exception:\n            con.execute(\"ROLLBACK\")\n            raise\n    return loaded\n\nif __name__ == \"__main__\":\n    con = duckdb.connect(DB)\n    for table in (\"customers\", \"orders\", \"reviews\"):\n        print(table, load_new_files(con, f\"{table}_*.csv\", table))</pre></div>\n\n  <h2>Bài tập: schema drift</h2>\n  <p>Tạo file <code>orders_2026-11-02.csv</code> có thêm cột <code>voucher_code</code>. Chạy lại script: DuckDB báo <code>Binder Error ... does not have a column with name \"voucher_code\"</code> và transaction được rollback, nên dữ liệu cũ an toàn. Giờ quyết định chính sách:</p>\n  <ul>\n    <li><b>Fail to nhanh</b> (hiện tại): an toàn nhất, cần người xử lý.</li>\n    <li><b>Tự thêm cột</b>: <code>ALTER TABLE ... ADD COLUMN</code> cho cột mới, các dòng cũ là NULL.</li>\n    <li><b>Cách ly</b>: chuyển file lạ vào <code>data/quarantine/</code> và cảnh báo.</li>\n  </ul>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>load_raw.py đang fail khi file mới có thêm cột. Đề xuất 2 phương án xử lý schema drift kèm ưu nhược điểm, chưa sửa code. Sau khi mình chọn, implement và thêm test cho trường hợp thêm cột và trường hợp mất cột.</pre></div>",
+      "tasks": [
+        {
+          "id": "m3.script",
+          "html": "Có <code>ingest/load_raw.py</code> nạp đủ 3 bảng vào schema raw"
+        },
+        {
+          "id": "m3.idem",
+          "html": "Chạy 2 lần liên tiếp, xác nhận số dòng không đổi"
+        },
+        {
+          "id": "m3.tests",
+          "html": "pytest chứng minh idempotency và nạp file mới, chạy xanh"
+        },
+        {
+          "id": "m3.drift",
+          "html": "Tái hiện schema drift, chọn chính sách và implement"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "kind": "module",
+      "no": "M4",
+      "title": "Transform với dbt",
+      "blurb": "Staging, intermediate, marts; sources; lineage và docs.",
+      "eyebrow": "Module 4 · Tuần 2",
+      "heading": "Transform với dbt",
+      "ledeHtml": "dbt biến các câu SELECT thành một đồ thị model có thứ tự, test và tài liệu. Claude rất mạnh ở việc viết SQL lặp lại theo quy ước, còn bạn giữ phần thiết kế mô hình dữ liệu.",
+      "chips": [
+        "3 giờ",
+        "dbt-duckdb"
+      ],
+      "contentHtml": "<h2>Ba lớp dữ liệu</h2>\n  <div class=\"layers\">\n    <div class=\"layer\" style=\"--c: var(--silver)\"><b>staging</b><small>1 model cho 1 bảng nguồn. Đổi tên, ép kiểu, chuẩn hoá giá trị, loại trùng. Không join.</small></div>\n    <div class=\"layer\" style=\"--c: var(--accent)\"><b>intermediate</b><small>Logic nghiệp vụ trung gian: join, gom nhóm, tính cờ. Không phơi ra cho BI.</small></div>\n    <div class=\"layer\" style=\"--c: var(--gold)\"><b>marts</b><small>Bảng fact và dimension cho người dùng cuối: <code>fct_orders</code>, <code>dim_customers</code>.</small></div>\n  </div>\n\n  <h2>Cấu hình</h2>\n  <div class=\"code\" data-lang=\"yaml · transform/profiles.yml\"><pre>bookshop:\n  target: dev\n  outputs:\n    dev:\n      type: duckdb\n      path: ../warehouse.duckdb\n      threads: 4</pre></div>\n  <div class=\"code\" data-lang=\"yaml · transform/dbt_project.yml\"><pre>name: bookshop\nversion: \"1.0.0\"\nprofile: bookshop\nmodel-paths: [\"models\"]\ntest-paths: [\"tests\"]\n\nmodels:\n  bookshop:\n    staging:      { +materialized: view,  +schema: staging }\n    intermediate: { +materialized: view,  +schema: intermediate }\n    marts:        { +materialized: table, +schema: marts }</pre></div>\n  <div class=\"code\" data-lang=\"yaml · transform/models/staging/_sources.yml\"><pre>version: 2\nsources:\n  - name: raw\n    schema: raw\n    tables:\n      - name: orders\n      - name: customers\n      - name: reviews</pre></div>\n\n  <h2>Một model staging mẫu</h2>\n  <div class=\"code\" data-lang=\"sql · models/staging/stg_orders.sql\"><pre>with source as (\n    select * from {{ source('raw', 'orders') }}\n),\n\ntyped as (\n    select\n        order_id,\n        customer_id,\n        lower(trim(status))                          as status,\n        try_cast(amount_vnd as bigint)               as amount_vnd,\n        timezone('UTC', try_cast(order_ts as timestamptz)) as ordered_at,\n        payment_method,\n        _loaded_at\n    from source\n),\n\ndeduped as (\n    select *\n    from typed\n    qualify row_number() over (partition by order_id order by _loaded_at desc) = 1\n)\n\nselect * from deduped</pre></div>\n  <p>Chú ý: <code>qualify</code> loại trùng theo <code>order_id</code>, giữ bản nạp mới nhất. Phần chuẩn hoá múi giờ phụ thuộc cách bạn cài lỗi ở M2, hãy kiểm chứng bằng query trước khi tin.</p>\n\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Đọc @docs/data_dictionary.md và @CLAUDE.md. Tạo dự án dbt trong transform/ theo cấu hình mình đã có, rồi viết:\n- stg_customers, stg_orders, stg_reviews (xử lý các vấn đề chất lượng đã ghi trong data dictionary)\n- int_orders_enriched: orders join customers, thêm cờ is_orphan khi customer không tồn tại\n- fct_orders (grain: 1 dòng / order hợp lệ) và dim_customers (thêm first_order_at, lifetime_value_vnd, order_count)\nTrước khi viết, nêu grain của từng model và hỏi mình nếu có điểm mơ hồ. Xong khi `dbt build` pass.</pre></div>\n\n  <div class=\"code\" data-lang=\"bash\"><pre>uv run dbt build --project-dir transform --profiles-dir transform\nuv run dbt docs generate --project-dir transform --profiles-dir transform\nuv run dbt docs serve --project-dir transform --profiles-dir transform   <span class=\"c\"># xem lineage graph</span></pre></div>\n\n  <div class=\"note warn\"><b>Bẫy hay gặp</b>Grain sai là lỗi đắt nhất trong data modeling: join làm nhân bản dòng khiến doanh thu tăng gấp đôi. Luôn hỏi Claude \"grain của model này là gì\" và kiểm tra bằng <code>count(*)</code> so với <code>count(distinct key)</code>.</div>",
+      "tasks": [
+        {
+          "id": "m4.setup",
+          "html": "Dự án dbt chạy được, <code>dbt debug</code> báo kết nối ok"
+        },
+        {
+          "id": "m4.staging",
+          "html": "3 model staging xử lý đủ các lỗi trong data dictionary"
+        },
+        {
+          "id": "m4.marts",
+          "html": "<code>fct_orders</code> và <code>dim_customers</code> build thành công"
+        },
+        {
+          "id": "m4.grain",
+          "html": "Tự viết query kiểm tra grain của fct_orders (count = count distinct)"
+        },
+        {
+          "id": "m4.docs",
+          "html": "Mở dbt docs, xem lineage graph và giải thích được từng mũi tên"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "kind": "module",
+      "no": "M5",
+      "title": "Chất lượng dữ liệu",
+      "blurb": "Generic, singular và unit test; contract; bắt các lỗi đã cài ở M2.",
+      "eyebrow": "Module 5 · Tuần 3",
+      "heading": "Chất lượng dữ liệu",
+      "ledeHtml": "Pipeline chỉ có giá trị khi người dùng tin số liệu. Mục tiêu module này: mỗi lỗi bạn cài ở Module 2 đều bị ít nhất một test bắt được.",
+      "chips": [
+        "2 giờ",
+        "dbt tests · pytest"
+      ],
+      "contentHtml": "<h2>Các loại test trong dbt</h2>\n  <div class=\"table-wrap\"><table>\n    <tr><th>Loại</th><th>Ví dụ</th><th>Bắt được</th></tr>\n    <tr><td>Generic</td><td><code>unique</code>, <code>not_null</code>, <code>accepted_values</code>, <code>relationships</code></td><td>Trùng khoá, null, giá trị lạ, khoá ngoại mồ côi</td></tr>\n    <tr><td>Singular</td><td>File SQL trong <code>tests/</code> trả về dòng vi phạm</td><td>Luật nghiệp vụ riêng: doanh thu không âm</td></tr>\n    <tr><td>Unit test</td><td><code>unit_tests:</code> với input/expected giả</td><td>Logic SQL sai, trước khi chạm dữ liệu thật</td></tr>\n    <tr><td>Source freshness</td><td><code>loaded_at_field</code> + ngưỡng</td><td>Nguồn ngừng đổ dữ liệu</td></tr>\n    <tr><td>Contract</td><td><code>contract: {enforced: true}</code></td><td>Model đổi tên cột hoặc kiểu làm vỡ downstream</td></tr>\n  </table></div>\n\n  <div class=\"code\" data-lang=\"yaml · models/marts/_marts.yml\"><pre>version: 2\nmodels:\n  - name: fct_orders\n    columns:\n      - name: order_id\n        data_tests: [unique, not_null]\n      - name: customer_id\n        data_tests:\n          - relationships:\n              arguments:\n                to: ref('dim_customers')\n                field: customer_id\n      - name: status\n        data_tests:\n          - accepted_values:\n              arguments:\n                values: ['pending', 'paid', 'shipped', 'cancelled', 'refunded']</pre></div>\n  <p>Cú pháp <code>arguments:</code> dùng cho dbt 1.10 trở lên. Nếu bạn dùng bản cũ hơn, đặt <code>to</code>, <code>field</code>, <code>values</code> trực tiếp dưới tên test.</p>\n\n  <div class=\"code\" data-lang=\"sql · tests/assert_no_negative_revenue.sql\"><pre><span class=\"c\">-- Test pass khi câu này trả về 0 dòng</span>\nselect order_id, amount_vnd\nfrom {{ ref('fct_orders') }}\nwhere amount_vnd &lt;= 0</pre></div>\n\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu · test trước</span></div><pre>Đọc @docs/injected_defects.md. Với mỗi lỗi, viết ít nhất một dbt test (generic hoặc singular) đặt ở lớp phù hợp. Chạy `dbt test` lên source raw để chứng minh test FAIL với dữ liệu bẩn, sau đó chạy trên staging/marts để chứng minh PASS sau khi làm sạch. Báo lại bảng: lỗi → test → kết quả trên raw → kết quả trên marts.</pre></div>\n\n  <div class=\"note tip\"><b>Nguyên tắc</b>Một test chưa từng fail thì chưa chứng minh được gì. Luôn xem test fail ít nhất một lần với dữ liệu sai trước khi tin nó.</div>",
+      "tasks": [
+        {
+          "id": "m5.generic",
+          "html": "Khoá chính mọi model có <code>unique</code> + <code>not_null</code>"
+        },
+        {
+          "id": "m5.mapping",
+          "html": "Bảng đối chiếu: 6 lỗi cài sẵn → test bắt được từng lỗi"
+        },
+        {
+          "id": "m5.fail",
+          "html": "Thấy từng test fail trên dữ liệu bẩn, pass sau khi làm sạch"
+        },
+        {
+          "id": "m5.unit",
+          "html": "Viết một dbt unit test cho logic tính <code>lifetime_value_vnd</code>"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "kind": "module",
+      "no": "M6",
+      "title": "Debug và tối ưu SQL",
+      "blurb": "Đọc lỗi dbt, EXPLAIN ANALYZE, incremental model, review diff.",
+      "eyebrow": "Module 6 · Tuần 3",
+      "heading": "Debug và tối ưu SQL",
+      "ledeHtml": "Phần lớn thời gian của data engineer là tìm vì sao số liệu sai hoặc job chạy chậm. Claude giúp đọc lỗi, đọc query plan và review thay đổi, nhưng bạn cần biết hỏi đúng.",
+      "chips": [
+        "2 giờ",
+        "DuckDB · dbt"
+      ],
+      "contentHtml": "<h2>Debug lỗi dbt</h2>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Chạy `uv run dbt build --select fct_orders+ --project-dir transform --profiles-dir transform`. Nếu có lỗi: đọc file SQL đã compile trong transform/target/, tìm nguyên nhân gốc (không chỉ triệu chứng), đề xuất cách sửa và giải thích vì sao. Chưa sửa khi mình chưa đồng ý.</pre></div>\n\n  <h2>Đọc query plan</h2>\n  <div class=\"code\" data-lang=\"sql · duckdb\"><pre>EXPLAIN ANALYZE\nSELECT c.city, date_trunc('month', o.ordered_at) AS month, sum(o.amount_vnd) AS revenue_vnd\nFROM main_marts.fct_orders o\nJOIN main_marts.dim_customers c USING (customer_id)\nGROUP BY ALL;</pre></div>\n  <p>dbt-duckdb đặt schema theo dạng <code>main_marts</code> (schema mặc định + tên schema tuỳ chỉnh). Bảo Claude giải thích từng toán tử trong plan, thời gian mỗi bước, và đâu là nút cổ chai.</p>\n\n  <h2>Model incremental</h2>\n  <p>Khi bảng fact lớn, build lại toàn bộ mỗi ngày rất tốn. Incremental model chỉ xử lý phần mới:</p>\n  <div class=\"code\" data-lang=\"sql · models/marts/fct_orders.sql\"><pre>{{ config(materialized='incremental', unique_key='order_id') }}\n\nselect order_id, customer_id, status, amount_vnd, ordered_at, _loaded_at\nfrom {{ ref('int_orders_enriched') }}\nwhere not is_orphan\n{% if is_incremental() %}\n  and _loaded_at &gt; (select max(_loaded_at) from {{ this }})\n{% endif %}</pre></div>\n\n  <h2>Review thay đổi</h2>\n  <div class=\"code\" data-lang=\"bash\"><pre>git diff main -- transform/ | claude -p \"Review diff dbt này: lỗi grain, join làm nhân dòng, null xử lý sai, vi phạm quy ước trong CLAUDE.md. Liệt kê theo mức độ nghiêm trọng, kèm dòng cụ thể.\"</pre></div>",
+      "tasks": [
+        {
+          "id": "m6.bug",
+          "html": "Cố ý làm hỏng một join, để Claude tìm nguyên nhân gốc từ SQL đã compile"
+        },
+        {
+          "id": "m6.explain",
+          "html": "Chạy <code>EXPLAIN ANALYZE</code> và giải thích được bước tốn thời gian nhất"
+        },
+        {
+          "id": "m6.incr",
+          "html": "Chuyển <code>fct_orders</code> sang incremental, chứng minh chạy lần 2 chỉ xử lý dòng mới"
+        },
+        {
+          "id": "m6.review",
+          "html": "Review một diff bằng <code>claude -p</code> và xử lý ít nhất một góp ý"
+        }
+      ]
+    },
+    {
+      "id": "m7",
+      "kind": "module",
+      "no": "M7",
+      "title": "Tự động hoá pipeline",
+      "blurb": "Makefile, lịch chạy, chế độ headless claude -p, CI với GitHub Actions.",
+      "eyebrow": "Module 7 · Tuần 3",
+      "heading": "Tự động hoá pipeline",
+      "ledeHtml": "Pipeline phải tự chạy hằng ngày và tự báo khi hỏng. Ta bắt đầu bằng Makefile và lịch chạy đơn giản, sau đó đưa Claude vào chế độ không tương tác để phân loại lỗi.",
+      "chips": [
+        "2 giờ",
+        "make · cron · CI"
+      ],
+      "contentHtml": "<h2>Một lệnh chạy cả pipeline</h2>\n  <div class=\"code\" data-lang=\"makefile · Makefile\"><pre>DBT = uv run dbt --no-use-colors\nDBT_ARGS = --project-dir transform --profiles-dir transform\n\n.PHONY: pipeline ingest transform enrich test\n\npipeline: ingest transform enrich\n\ningest:\n\tuv run python ingest/load_raw.py\n\ntransform:\n\t$(DBT) build $(DBT_ARGS)\n\nenrich:\n\tuv run python enrich/classify_reviews.py\n\ntest:\n\tuv run pytest -q &amp;&amp; $(DBT) test $(DBT_ARGS)</pre></div>\n\n  <h2>Lịch chạy</h2>\n  <div class=\"code\" data-lang=\"crontab -e\"><pre><span class=\"c\"># 06:00 mỗi ngày</span>\n0 6 * * * cd ~/bookshop-data &amp;&amp; make pipeline &gt;&gt; logs/pipeline.log 2&gt;&amp;1</pre></div>\n  <p>Khi pipeline lớn hơn (nhiều nguồn, phụ thuộc phức tạp, cần retry và giao diện theo dõi), chuyển sang orchestrator như Dagster hoặc Airflow. Prompt gợi ý: \"Chuyển Makefile này thành Dagster assets, mỗi model dbt là một asset, giữ nguyên thứ tự phụ thuộc.\"</p>\n\n  <h2>Claude headless: phân loại lỗi tự động</h2>\n  <p><code>claude -p</code> chạy một prompt rồi thoát, không cần tương tác, nên dùng được trong script và CI.</p>\n  <div class=\"code\" data-lang=\"bash · scripts/run_and_triage.sh\"><pre>#!/usr/bin/env bash\nset -o pipefail\nmkdir -p logs\nif ! make pipeline 2&gt;&amp;1 | tee logs/last_run.log; then\n  tail -n 200 logs/last_run.log | claude -p \\\n    \"Đây là log pipeline vừa fail. Tóm tắt: bước nào lỗi, nguyên nhân khả dĩ nhất, 3 lệnh để điều tra tiếp. Không sửa file.\" \\\n    &gt; logs/triage_$(date +%F).md\n  exit 1\nfi</pre></div>\n\n  <h2>CI trên GitHub</h2>\n  <div class=\"code\" data-lang=\"yaml · .github/workflows/ci.yml\"><pre>name: ci\non: [pull_request]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: astral-sh/setup-uv@v6\n      - run: uv sync\n      - run: uv run python scripts/generate_seed.py\n      - run: make ingest\n      - run: uv run dbt build --project-dir transform --profiles-dir transform\n      - run: uv run pytest -q</pre></div>\n  <p>Muốn Claude tự review PR trên GitHub, chạy <code>/install-github-app</code> trong Claude Code để cài GitHub App và workflow có sẵn.</p>",
+      "tasks": [
+        {
+          "id": "m7.make",
+          "html": "<code>make pipeline</code> chạy trọn từ CSV đến marts"
+        },
+        {
+          "id": "m7.schedule",
+          "html": "Đặt lịch chạy hằng ngày và kiểm tra log sau một lần chạy"
+        },
+        {
+          "id": "m7.triage",
+          "html": "Làm pipeline fail có chủ đích, đọc file triage do <code>claude -p</code> viết"
+        },
+        {
+          "id": "m7.ci",
+          "html": "Đẩy repo lên GitHub, CI chạy xanh trên một pull request"
+        }
+      ]
+    },
+    {
+      "id": "m8",
+      "kind": "module",
+      "no": "M8",
+      "title": "Mở rộng Claude: MCP, Skills, Hooks",
+      "blurb": "Cho Claude truy vấn kho trực tiếp, đóng gói quy trình, tự lint SQL.",
+      "eyebrow": "Module 8 · Tuần 4",
+      "heading": "Mở rộng Claude: MCP, Skills, Hooks",
+      "ledeHtml": "Bốn cơ chế biến Claude Code từ trợ lý chung thành trợ lý hiểu đúng quy trình dữ liệu của bạn.",
+      "chips": [
+        "2,5 giờ",
+        ".claude/"
+      ],
+      "contentHtml": "<div class=\"table-wrap\"><table>\n    <tr><th>Cơ chế</th><th>Là gì</th><th>Dùng cho data</th></tr>\n    <tr><td><b>MCP server</b></td><td>Cổng nối Claude với hệ thống ngoài</td><td>Truy vấn DuckDB, Postgres, BigQuery trực tiếp</td></tr>\n    <tr><td><b>Skill</b></td><td>Thư mục hướng dẫn + script Claude tự nạp khi cần</td><td>Quy trình \"thêm model dbt mới\" chuẩn của team</td></tr>\n    <tr><td><b>Subagent</b></td><td>Trợ lý con có ngữ cảnh và công cụ riêng</td><td>Reviewer SQL chỉ đọc, không sửa</td></tr>\n    <tr><td><b>Hook</b></td><td>Lệnh shell chạy tự động trước/sau mỗi công cụ</td><td>Tự lint file SQL sau mỗi lần sửa</td></tr>\n  </table></div>\n\n  <h2>MCP: Claude truy vấn kho trực tiếp</h2>\n  <div class=\"code\" data-lang=\"bash\"><pre><span class=\"c\"># Ví dụ với server DuckDB của MotherDuck; xem README của server để biết cờ mới nhất</span>\nclaude mcp add duckdb -- uvx mcp-server-motherduck --db-path ./warehouse.duckdb\nclaude mcp list</pre></div>\n  <div class=\"note warn\"><b>An toàn</b>Với database thật, chỉ kết nối MCP bằng tài khoản <b>read-only</b> và không trỏ vào production. Claude có thể chạy câu lệnh ghi nếu quyền cho phép.</div>\n\n  <h2>Skill: đóng gói quy trình</h2>\n  <div class=\"code\" data-lang=\"markdown · .claude/skills/new-dbt-model/SKILL.md\"><pre>---\nname: new-dbt-model\ndescription: Tạo model dbt mới theo chuẩn bookshop-data. Dùng khi người dùng muốn thêm bảng staging, intermediate hoặc mart.\n---\n\n1. Hỏi grain của model và lớp (staging/intermediate/marts) nếu chưa rõ.\n2. Tạo file SQL đúng thư mục, theo cấu trúc CTE: source → typed → final.\n3. Thêm khối model vào file _*.yml cùng thư mục: mô tả, test unique + not_null cho khoá.\n4. Chạy `uv run dbt build --select &lt;model&gt; --project-dir transform --profiles-dir transform`.\n5. Báo lại số dòng và kiểm tra grain: count(*) so với count(distinct khoá).</pre></div>\n\n  <h2>Subagent: reviewer SQL</h2>\n  <div class=\"code\" data-lang=\"markdown · .claude/agents/sql-reviewer.md\"><pre>---\nname: sql-reviewer\ndescription: Review model dbt sau khi chỉnh sửa. Tìm lỗi grain, join nhân dòng, xử lý null, vi phạm quy ước. Chỉ đọc, không sửa.\ntools: Read, Grep, Glob, Bash\n---\n\nBạn là reviewer SQL khó tính. Với mỗi model được giao:\n- Xác định grain và kiểm chứng bằng query DuckDB\n- Chỉ ra join có thể nhân dòng\n- So với quy ước trong CLAUDE.md\nTrả về danh sách vấn đề theo mức nghiêm trọng, kèm dòng cụ thể.</pre></div>\n\n  <h2>Hook: tự lint SQL sau khi sửa</h2>\n  <div class=\"code\" data-lang=\"json · .claude/settings.json (thêm vào)\"><pre>{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \".claude/hooks/lint_sql.sh\" }\n        ]\n      }\n    ]\n  }\n}</pre></div>\n  <div class=\"code\" data-lang=\"bash · .claude/hooks/lint_sql.sh\"><pre>#!/usr/bin/env bash\n<span class=\"c\"># Hook nhận JSON qua stdin; lấy đường dẫn file vừa sửa</span>\nf=$(jq -r '.tool_input.file_path // empty')\n[[ \"$f\" == *.sql ]] || exit 0\nuv run sqlfluff fix \"$f\" --dialect duckdb -q || true</pre></div>\n  <p>Nhớ <code>chmod +x .claude/hooks/lint_sql.sh</code>.</p>",
+      "tasks": [
+        {
+          "id": "m8.mcp",
+          "html": "Kết nối MCP DuckDB, hỏi Claude \"top 5 thành phố theo doanh thu tháng này\""
+        },
+        {
+          "id": "m8.skill",
+          "html": "Tạo skill <code>new-dbt-model</code> và dùng nó thêm <code>mart_daily_revenue</code>"
+        },
+        {
+          "id": "m8.agent",
+          "html": "Tạo subagent <code>sql-reviewer</code> và cho nó review mart vừa tạo"
+        },
+        {
+          "id": "m8.hook",
+          "html": "Hook lint chạy tự động khi Claude sửa file .sql"
+        }
+      ]
+    },
+    {
+      "id": "m9",
+      "kind": "module",
+      "no": "M9",
+      "title": "Claude API trong pipeline",
+      "blurb": "Phân loại đánh giá tiếng Việt bằng structured output, version prompt, Batch API.",
+      "eyebrow": "Module 9 · Tuần 4",
+      "heading": "Claude API trong pipeline",
+      "ledeHtml": "Đến đây Claude không chỉ viết code cho pipeline mà trở thành một bước <b>trong</b> pipeline: đọc 8.000 đánh giá tiếng Việt và trả về cảm xúc, chủ đề, có phải khiếu nại không, dưới dạng JSON đúng schema.",
+      "chips": [
+        "3 giờ",
+        "anthropic SDK · Python",
+        "Có tốn phí API"
+      ],
+      "contentHtml": "<h2>Nguyên tắc kỹ thuật dữ liệu khi dùng LLM</h2>\n  <ul>\n    <li><b>Structured output:</b> ép kết quả theo JSON schema, không parse văn bản tự do.</li>\n    <li><b>Version prompt:</b> lưu <code>prompt_version</code> và <code>model</code> cạnh mỗi kết quả. Đổi prompt thì đổi version và chạy lại có kiểm soát.</li>\n    <li><b>Idempotent:</b> chỉ xử lý review chưa có kết quả cho version hiện tại.</li>\n    <li><b>Đánh giá:</b> gắn nhãn tay 50 review làm \"golden set\" và đo độ chính xác trước khi chạy hàng loạt.</li>\n    <li><b>Chi phí:</b> thử trên mẫu nhỏ, ước lượng, rồi mới chạy toàn bộ. Khối lượng lớn chạy qua Batch API.</li>\n  </ul>\n\n  <h2>Code tham chiếu</h2>\n  <div class=\"code\" data-lang=\"python · enrich/classify_reviews.py\"><pre>import json\nimport anthropic\nimport duckdb\n\nMODEL = \"claude-opus-5-5\"\nPROMPT_VERSION = \"v1\"\nLIMIT = 50  <span class=\"c\"># bắt đầu nhỏ; tăng dần khi đã đo chất lượng và chi phí</span>\n\nSYSTEM = \"\"\"Bạn phân loại đánh giá của khách hàng một nhà sách online ở Việt Nam.\nsentiment: cảm xúc tổng thể của người viết.\ntopics: mọi chủ đề được nhắc tới. giao_hang = tốc độ, shipper; dong_goi = hộp, bọc sách;\nchat_luong_sach = giấy, in, nội dung; gia = giá, khuyến mãi; cskh = hỗ trợ, đổi trả.\nis_complaint: true nếu khách nêu vấn đề cần cửa hàng xử lý.\nsummary: một câu tiếng Việt, tối đa 20 từ.\"\"\"\n\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"sentiment\": {\"type\": \"string\", \"enum\": [\"positive\", \"neutral\", \"negative\"]},\n        \"topics\": {\n            \"type\": \"array\",\n            \"items\": {\"type\": \"string\", \"enum\": [\"giao_hang\", \"dong_goi\", \"chat_luong_sach\", \"gia\", \"cskh\", \"khac\"]},\n        },\n        \"is_complaint\": {\"type\": \"boolean\"},\n        \"summary\": {\"type\": \"string\"},\n    },\n    \"required\": [\"sentiment\", \"topics\", \"is_complaint\", \"summary\"],\n    \"additionalProperties\": False,\n}\n\nclient = anthropic.Anthropic()  <span class=\"c\"># đọc ANTHROPIC_API_KEY từ môi trường</span>\ncon = duckdb.connect(\"warehouse.duckdb\")\ncon.execute(\"CREATE SCHEMA IF NOT EXISTS enrich\")\ncon.execute(\"\"\"\n    CREATE TABLE IF NOT EXISTS enrich.review_insights (\n        review_id VARCHAR, prompt_version VARCHAR, model VARCHAR,\n        sentiment VARCHAR, topics VARCHAR[], is_complaint BOOLEAN, summary VARCHAR,\n        input_tokens INTEGER, output_tokens INTEGER,\n        processed_at TIMESTAMP DEFAULT current_timestamp,\n        PRIMARY KEY (review_id, prompt_version)\n    )\"\"\")\n\ntodo = con.execute(\"\"\"\n    SELECT r.review_id, r.review_text\n    FROM main_staging.stg_reviews r\n    ANTI JOIN enrich.review_insights i\n      ON i.review_id = r.review_id AND i.prompt_version = ?\n    WHERE r.review_text IS NOT NULL AND trim(r.review_text) &lt;&gt; ''\n    LIMIT ?\"\"\", [PROMPT_VERSION, LIMIT]).fetchall()\n\nfor review_id, text in todo:\n    resp = client.messages.create(\n        model=MODEL,\n        max_tokens=2048,\n        system=SYSTEM,\n        messages=[{\"role\": \"user\", \"content\": f\"&lt;review&gt;{text}&lt;/review&gt;\"}],\n        output_config={\n            \"effort\": \"low\",\n            \"format\": {\"type\": \"json_schema\", \"schema\": SCHEMA},\n        },\n    )\n    if resp.stop_reason != \"end_turn\":\n        print(f\"bỏ qua {review_id}: stop_reason={resp.stop_reason}\")\n        continue\n    data = json.loads(next(b.text for b in resp.content if b.type == \"text\"))\n    con.execute(\n        \"INSERT INTO enrich.review_insights VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, DEFAULT)\",\n        [review_id, PROMPT_VERSION, MODEL, data[\"sentiment\"], data[\"topics\"],\n         data[\"is_complaint\"], data[\"summary\"],\n         resp.usage.input_tokens, resp.usage.output_tokens],\n    )\n    print(review_id, data[\"sentiment\"], data[\"topics\"])</pre></div>\n\n  <div class=\"note tip\"><b>Đọc kỹ đoạn code</b><code>effort: \"low\"</code> vì phân loại là việc đơn giản, giúp tiết kiệm token. Kiểm tra <code>stop_reason</code> trước khi đọc nội dung: khi bị cắt (<code>max_tokens</code>) hoặc từ chối (<code>refusal</code>) thì không có JSON hợp lệ. <code>ANTI JOIN</code> làm cho script chạy lại không xử lý trùng.</div>\n\n  <h2>Ước lượng chi phí</h2>\n  <p>Claude Opus 5.5 có giá $4 cho mỗi triệu token đầu vào và $20 cho mỗi triệu token đầu ra. Giả sử mỗi review tốn khoảng 400 token vào và 150 token ra:</p>\n  <div class=\"table-wrap\"><table>\n    <tr><th>Khối lượng</th><th>Token vào</th><th>Token ra</th><th>Ước tính</th><th>Qua Batch API (−50%)</th></tr>\n    <tr><td>50 review (thử)</td><td>20K</td><td>7,5K</td><td>≈ $0,23</td><td>≈ $0,12</td></tr>\n    <tr><td>8.000 review</td><td>3,2M</td><td>1,2M</td><td>≈ $36,8</td><td>≈ $18,4</td></tr>\n  </table></div>\n  <p>Đây chỉ là ước lượng thô. Lấy số thật từ cột <code>input_tokens</code>, <code>output_tokens</code> sau lần chạy 50 review, rồi tính lại. Bạn có thể thử thêm <code>claude-haiku-5-5</code> (rẻ hơn nhiều) và so độ chính xác trên golden set để tự quyết model nào đủ tốt.</p>\n\n  <h2>Chạy hàng loạt bằng Batch API</h2>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Viết enrich/classify_reviews_batch.py dùng Message Batches API của anthropic SDK: gửi toàn bộ review chưa xử lý (custom_id = review_id) với cùng system prompt và output_config như classify_reviews.py, lưu batch_id vào enrich._batches, có lệnh riêng để poll trạng thái và ghi kết quả vào enrich.review_insights. Kết quả về không theo thứ tự, phải khớp theo custom_id. Review lỗi hoặc hết hạn thì ghi log để chạy lại.</pre></div>\n\n  <h2>Đánh giá chất lượng</h2>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Lấy ngẫu nhiên 50 review (seed 7) ra docs/golden_reviews.csv với cột trống để mình tự gắn nhãn sentiment, topics, is_complaint. Sau khi mình gắn xong, viết scripts/eval_reviews.py so sánh với enrich.review_insights cho prompt_version hiện tại: accuracy của sentiment, precision/recall của is_complaint, và liệt kê các ca sai để mình đọc.</pre></div>\n\n  <div class=\"note warn\"><b>Bảo mật</b>Đặt <code>ANTHROPIC_API_KEY</code> trong biến môi trường hoặc <code>.env</code> (đã nằm trong .gitignore và bị deny trong settings). Không bao giờ dán key vào prompt hay commit lên git.</div>",
+      "tasks": [
+        {
+          "id": "m9.key",
+          "html": "Có API key trong biến môi trường, gọi thử một request thành công"
+        },
+        {
+          "id": "m9.run50",
+          "html": "Phân loại 50 review, kiểm tra kết quả trong <code>enrich.review_insights</code>"
+        },
+        {
+          "id": "m9.golden",
+          "html": "Tự gắn nhãn golden set 50 review và đo accuracy"
+        },
+        {
+          "id": "m9.v2",
+          "html": "Sửa prompt thành <code>v2</code> dựa trên các ca sai, đo lại và so với v1"
+        },
+        {
+          "id": "m9.cost",
+          "html": "Tính chi phí thật từ cột token và quyết định có chạy toàn bộ bằng Batch API"
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "kind": "module",
+      "no": "M10",
+      "title": "Capstone: hoàn thiện dự án",
+      "blurb": "Mart cảm xúc theo tháng, dashboard, README và tự đánh giá.",
+      "eyebrow": "Module 10 · Tuần 4",
+      "heading": "Capstone: hoàn thiện dự án",
+      "ledeHtml": "Ghép mọi thứ thành một sản phẩm dữ liệu trả lời được câu hỏi kinh doanh: \"Khiếu nại về giao hàng có làm giảm doanh thu ở thành phố đó không?\"",
+      "chips": [
+        "4–6 giờ",
+        "Tổng hợp"
+      ],
+      "contentHtml": "<h2>Yêu cầu</h2>\n  <ol>\n    <li>Model dbt <code>mart_city_month</code>: theo thành phố và tháng có doanh thu, số đơn, tỉ lệ review tiêu cực, số khiếu nại theo chủ đề. Nguồn là <code>enrich.review_insights</code> được khai báo làm dbt source.</li>\n    <li>Dashboard đơn giản (Streamlit, Evidence hoặc một trang HTML) đọc từ mart này.</li>\n    <li>README: sơ đồ pipeline, cách chạy, quyết định thiết kế và đánh đổi.</li>\n    <li>Toàn bộ chạy bằng <code>make pipeline</code>, CI xanh.</li>\n  </ol>\n\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu · plan mode</span></div><pre>Mục tiêu capstone: trả lời \"khiếu nại về giao hàng có tương quan với doanh thu theo thành phố không\". Đọc toàn bộ repo, lên kế hoạch: model dbt cần thêm (nêu grain), test đi kèm, dashboard gồm những biểu đồ gì, và thứ tự làm. Liệt kê rủi ro (ví dụ: review ít ở thành phố nhỏ). Chưa viết code.</pre></div>\n\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu · tự đánh giá</span></div><pre>Đóng vai senior data engineer phỏng vấn mình về dự án này. Hỏi lần lượt 8 câu về thiết kế (idempotency, grain, test, xử lý lỗi, chi phí LLM, mở rộng lên 100 lần dữ liệu). Mỗi lần chỉ hỏi một câu, đợi mình trả lời, nhận xét thẳng thắn rồi mới hỏi tiếp.</pre></div>",
+      "tasks": [
+        {
+          "id": "m10.mart",
+          "html": "<code>mart_city_month</code> có test và build xanh"
+        },
+        {
+          "id": "m10.dash",
+          "html": "Dashboard trả lời được câu hỏi kinh doanh"
+        },
+        {
+          "id": "m10.readme",
+          "html": "README có sơ đồ, cách chạy, quyết định thiết kế"
+        },
+        {
+          "id": "m10.e2e",
+          "html": "Xoá <code>warehouse.duckdb</code>, chạy <code>make pipeline</code> từ đầu thành công"
+        },
+        {
+          "id": "m10.interview",
+          "html": "Hoàn thành buổi phỏng vấn thử 8 câu với Claude"
+        }
+      ]
+    },
+    {
+      "id": "cheatsheet",
+      "kind": "page",
+      "no": "¶",
+      "title": "Sổ tay prompt",
+      "blurb": "",
+      "eyebrow": "Tra cứu",
+      "heading": "Sổ tay prompt cho data engineer",
+      "ledeHtml": "Các khuôn prompt dùng lại được. Thay phần trong ngoặc nhọn bằng ngữ cảnh của bạn.",
+      "chips": [],
+      "contentHtml": "<h3>Hiểu một bảng lạ</h3>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt</span></div><pre>Khám phá bảng {schema.table}: grain là gì, khoá chính ứng viên (kiểm chứng bằng count distinct), cột nào nhiều null, giá trị bất thường. Mỗi nhận định kèm query đã chạy.</pre></div>\n\n  <h3>Viết SQL từ câu hỏi kinh doanh</h3>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt</span></div><pre>Câu hỏi: {câu hỏi}. Trước khi viết SQL, nêu: bảng nào dùng, grain kết quả, định nghĩa từng chỉ số, giả định. Sau đó viết query, chạy, và kiểm tra chéo tổng bằng một cách tính khác.</pre></div>\n\n  <h3>Tìm nguyên nhân số liệu lệch</h3>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt</span></div><pre>{chỉ số} ở {bảng A} là {x} nhưng ở {bảng B} là {y}. Truy ngược lineage từng bước, so số dòng và tổng ở mỗi bước để tìm chỗ bắt đầu lệch. Báo cáo bước đầu tiên lệch và lý do.</pre></div>\n\n  <h3>Refactor an toàn</h3>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt</span></div><pre>Refactor {model} để {mục tiêu}. Trước khi sửa, lưu kết quả hiện tại vào bảng tạm. Sau khi sửa, chứng minh output giống hệt bằng EXCEPT hai chiều (0 dòng khác biệt).</pre></div>\n\n  <h3>Viết tài liệu</h3>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt</span></div><pre>Viết description cho mọi model và cột trong {thư mục} vào file yml tương ứng. Dựa trên SQL thật, không đoán. Cột nào không rõ ý nghĩa thì để TODO và liệt kê cho mình.</pre></div>\n\n  <h3>Học một khái niệm</h3>\n  <div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt</span></div><pre>Giải thích {khái niệm, ví dụ: slowly changing dimension type 2} bằng ví dụ trên dữ liệu bookshop của mình. Viết một model dbt nhỏ minh hoạ, chạy nó, và hỏi mình 3 câu để kiểm tra mình đã hiểu.</pre></div>\n\n  <h2>Lệnh Claude Code hay dùng</h2>\n  <div class=\"table-wrap\"><table>\n    <tr><th>Lệnh</th><th>Tác dụng</th></tr>\n    <tr><td><code>/init</code></td><td>Soạn CLAUDE.md từ repo hiện tại</td></tr>\n    <tr><td><code>/clear</code></td><td>Xoá ngữ cảnh, bắt đầu việc mới</td></tr>\n    <tr><td><code>/compact</code></td><td>Tóm tắt phiên dài để giải phóng ngữ cảnh</td></tr>\n    <tr><td><code>/mcp</code></td><td>Xem trạng thái các MCP server</td></tr>\n    <tr><td><code>/agents</code></td><td>Quản lý subagent</td></tr>\n    <tr><td><code>Shift+Tab</code></td><td>Đổi chế độ quyền, gồm plan mode (terminal)</td></tr>\n    <tr><td><code>claude -p \"...\"</code></td><td>Chạy một prompt không tương tác, dùng trong script</td></tr>\n    <tr><td><code>claude --continue</code></td><td>Tiếp tục phiên gần nhất</td></tr>\n  </table></div>",
+      "tasks": []
+    },
+    {
+      "id": "safety",
+      "kind": "page",
+      "no": "!",
+      "title": "Nguyên tắc an toàn",
+      "blurb": "",
+      "eyebrow": "Tra cứu",
+      "heading": "Nguyên tắc an toàn khi dùng AI với dữ liệu",
+      "ledeHtml": "Với dữ liệu thật ở công ty, những nguyên tắc này quan trọng hơn mọi mẹo prompt.",
+      "chips": [],
+      "contentHtml": "<ol>\n    <li><b>Không trỏ vào production khi đang thử nghiệm.</b> Dùng bản sao, dữ liệu mẫu hoặc schema dev.</li>\n    <li><b>Quyền tối thiểu.</b> Tài khoản database cho Claude và MCP chỉ có quyền đọc, trừ khi thật cần.</li>\n    <li><b>Không lộ secret.</b> Key nằm trong biến môi trường; deny <code>Read(./.env)</code>; không dán key vào chat.</li>\n    <li><b>Dữ liệu cá nhân.</b> Kiểm tra chính sách công ty trước khi gửi dữ liệu khách hàng (tên, email, số điện thoại) tới bất kỳ API nào. Ẩn danh hoặc lấy mẫu khi có thể.</li>\n    <li><b>Đọc mọi câu lệnh ghi trước khi duyệt.</b> <code>DELETE</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>rm</code> luôn cần bạn xác nhận.</li>\n    <li><b>Kiểm chứng, không tin.</b> Con số nào quan trọng cũng phải có query chứng minh, và tốt nhất là một cách tính độc lập thứ hai.</li>\n    <li><b>Commit nhỏ, thường xuyên.</b> Mọi thay đổi của Claude đều quay lui được bằng git.</li>\n  </ol>",
+      "tasks": []
+    }
+  ]
+}

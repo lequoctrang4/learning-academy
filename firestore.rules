@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Ai được tạo/sửa khoá học. Thêm email vào danh sách rồi `firebase deploy --only firestore:rules`.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['lequoctrang4@gmail.com', 'anhlt1@athena.studio'];
+    }
+
+    function coursePublished(courseId) {
+      return get(/databases/$(database)/documents/courses/$(courseId)).data.published == true;
+    }
+
+    // Nội dung khoá học: ai cũng đọc được khoá đã xuất bản; chỉ admin ghi.
+    match /courses/{courseId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow write: if isAdmin();
+
+      match /units/{unitId} {
+        allow read: if isAdmin() || coursePublished(courseId);
+        allow write: if isAdmin();
+      }
+    }
+
+    // Tiến độ học: mỗi người chỉ đọc/ghi của chính mình.
+    match /users/{uid}/progress/{courseId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['done', 'notes', 'updatedAt'])
+        && request.resource.data.done is map
+        && request.resource.data.notes is map;
+    }
+  }
+}

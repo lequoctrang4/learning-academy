@@ -1,0 +1,39 @@
+{
+  "id": "ten-khoa-hoc-moi",
+  "title": "Tên khoá học mới",
+  "heroHtml": "Tên khoá học<br>với <em>điểm nhấn</em>",
+  "eyebrow": "Khoá tự học · 3 module · ~1 tuần",
+  "description": "Một đoạn mô tả ngắn: học xong bạn làm được gì.",
+  "level": "Cơ bản",
+  "duration": "~1 tuần",
+  "tags": ["tag-1", "tag-2"],
+  "order": 2,
+  "published": false,
+  "overviewHtml": "<h2>Lộ trình</h2><p>Nội dung HTML cho trang tổng quan của khoá.</p>",
+  "units": [
+    {
+      "id": "m0",
+      "kind": "module",
+      "no": "M0",
+      "title": "Tên module",
+      "blurb": "Một câu tóm tắt hiện trên thẻ module.",
+      "eyebrow": "Module 0 · Tuần 1",
+      "heading": "Tiêu đề lớn của trang module",
+      "ledeHtml": "Đoạn mở đầu của module.",
+      "chips": ["30 phút"],
+      "contentHtml": "<h2>Phần 1</h2><p>Nội dung.</p><div class=\"prompt\"><div class=\"prompt-head\"><span>Prompt mẫu</span></div><pre>Nội dung prompt</pre></div><div class=\"code\" data-lang=\"bash\"><pre>echo hello</pre></div><div class=\"note tip\"><b>Mẹo</b>Nội dung ghi chú.</div>",
+      "tasks": [
+        { "id": "m0.viec-1", "html": "Việc cần làm thứ nhất" },
+        { "id": "m0.viec-2", "text": "Việc thứ hai (dạng text thuần)" }
+      ]
+    },
+    {
+      "id": "tra-cuu",
+      "kind": "page",
+      "no": "¶",
+      "title": "Trang tra cứu",
+      "eyebrow": "Tra cứu",
+      "contentHtml": "<p>Trang không có checklist.</p>"
+    }
+  ]
+}

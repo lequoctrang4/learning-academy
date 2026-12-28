@@ -1,0 +1,1428 @@
+<title>Data Engineer cùng Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky top bar with overall progress; left rail lists the pipeline-ordered modules; one module shown at a time in a reading column. */
+:root {
+  --bg: #F2F5F4;
+  --surface: #FFFFFF;
+  --surface-2: #E8EEEC;
+  --ink: #14201D;
+  --muted: #56665F;
+  --line: #D4DDDA;
+  --accent: #0D6670;
+  --accent-soft: #D8ECEE;
+  --on-accent: #FFFFFF;
+  --claude: #A9501C;
+  --claude-soft: #FBEEE5;
+  --ok: #2B7A4B;
+  --ok-soft: #DDF0E4;
+  --warn: #8A5A00;
+  --warn-soft: #FBF1D9;
+  --code-bg: #12201E;
+  --code-ink: #DCE8E5;
+  --code-dim: #7F9A94;
+  --bronze: #A0643A;
+  --silver: #7C8A92;
+  --gold: #B38A12;
+  --f-display: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
+  --f-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1412; --surface: #141D1B; --surface-2: #1B2624; --ink: #E2EBE8; --muted: #93A59F; --line: #273532;
+    --accent: #52B5BE; --accent-soft: #15333A; --on-accent: #06181A;
+    --claude: #EC9A62; --claude-soft: #2B1D14; --ok: #62C68C; --ok-soft: #14301F; --warn: #E2B252; --warn-soft: #2C2412;
+    --code-bg: #0A110F; --code-ink: #D6E3DF; --code-dim: #6E8A84;
+    --bronze: #D08B5B; --silver: #A7B4BB; --gold: #E0B53A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1412; --surface: #141D1B; --surface-2: #1B2624; --ink: #E2EBE8; --muted: #93A59F; --line: #273532;
+  --accent: #52B5BE; --accent-soft: #15333A; --on-accent: #06181A;
+  --claude: #EC9A62; --claude-soft: #2B1D14; --ok: #62C68C; --ok-soft: #14301F; --warn: #E2B252; --warn-soft: #2C2412;
+  --code-bg: #0A110F; --code-ink: #D6E3DF; --code-dim: #6E8A84;
+  --bronze: #D08B5B; --silver: #A7B4BB; --gold: #E0B53A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.65; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+code { font-family: var(--f-mono); font-size: .86em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
+
+/* top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.brand span { color: var(--claude); }
+.overall { flex: 1 1 220px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bar { flex: 1; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .4s ease; }
+.overall-num { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sync { font-size: .76rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.sync[data-s="cloud"]::before { background: var(--ok); }
+.sync[data-s="busy"]::before { background: var(--warn); }
+
+/* shell */
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow-y: auto; }
+.rail-label { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 8px 10px; }
+.nav { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 2px; }
+.nav a { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px;
+  text-decoration: none; color: var(--ink); font-size: .92rem; line-height: 1.3; }
+.nav a:hover { background: var(--surface-2); }
+.nav a[aria-current="page"] { background: var(--accent-soft); }
+.nav .no { font-family: var(--f-mono); font-size: .74rem; color: var(--muted); }
+.nav .pct { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav a.complete .pct { color: var(--ok); font-weight: 600; }
+.nav a.complete .no { color: var(--ok); }
+.rail details summary { display: none; }
+
+/* views */
+main { min-width: 0; }
+.view { max-width: 780px; }
+.view[hidden] { display: none !important; }
+.eyebrow { font-family: var(--f-mono); font-size: .78rem; color: var(--accent); letter-spacing: .04em; }
+.view > header { display: grid; gap: 10px; margin-bottom: 26px; }
+.view > header h1 { font-size: clamp(1.9rem, 4.4vw, 2.7rem); font-weight: 800; letter-spacing: -.01em; }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 65ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: .78rem; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.view h2 { font-size: 1.38rem; font-weight: 700; margin: 38px 0 12px; }
+.view h3 { font-size: 1.06rem; font-weight: 700; margin: 24px 0 8px; font-family: var(--f-body); }
+.view p, .view ul, .view ol { max-width: 68ch; }
+.view p + p { margin-top: 12px; }
+.view ul, .view ol { padding-left: 1.3em; margin: 10px 0; }
+.view li + li { margin-top: 4px; }
+
+/* hero (home) */
+.hero { display: grid; gap: 14px; margin-bottom: 30px; }
+.hero h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.02; }
+.hero h1 em { font-style: normal; color: var(--claude); }
+.pipe-wrap { overflow-x: auto; margin: 6px 0 4px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.pipe { display: block; min-width: 720px; width: 100%; height: auto; }
+.pipe text { font-family: var(--f-body); fill: var(--ink); }
+.pipe .t-small { font-size: 11px; fill: var(--muted); }
+.pipe .t-mono { font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted); }
+.pipe .t-claude { font-size: 11px; fill: var(--claude); font-weight: 600; }
+.resume { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--r); background: var(--accent-soft); }
+.resume p { flex: 1 1 260px; }
+.btn { font: 600 .92rem var(--f-body); border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { background: var(--surface-2); }
+.btn[aria-pressed="true"] { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+.card { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); text-decoration: none; color: var(--ink); }
+.card:hover { border-color: var(--accent); }
+.card .no { font-family: var(--f-mono); font-size: .74rem; color: var(--muted); }
+.card strong { font-family: var(--f-display); font-size: 1.04rem; line-height: 1.2; }
+.card small { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.card .bar { height: 5px; margin-top: 6px; }
+.card.complete { border-color: var(--ok); }
+.card.complete .bar > i { background: var(--ok); }
+
+.weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
+.week { padding: 14px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--r) var(--r) 0; }
+.week b { font-family: var(--f-display); display: block; margin-bottom: 4px; }
+.week span { font-size: .86rem; color: var(--muted); line-height: 1.5; display: block; }
+
+/* content blocks */
+.prompt { margin: 16px 0; border-radius: var(--r); background: var(--claude-soft); border: 1px solid color-mix(in srgb, var(--claude) 30%, transparent); overflow: hidden; }
+.prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px 0 14px; }
+.prompt-head span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--claude); }
+.prompt pre { margin: 0; padding: 8px 14px 14px; white-space: pre-wrap; font-family: var(--f-body); font-size: .93rem; line-height: 1.6; color: var(--ink); }
+.code { margin: 16px 0; border-radius: var(--r); background: var(--code-bg); overflow: hidden; }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px 7px 14px; border-bottom: 1px solid color-mix(in srgb, var(--code-dim) 30%, transparent); }
+.code-head span { font-family: var(--f-mono); font-size: .74rem; color: var(--code-dim); }
+.code pre { margin: 0; padding: 12px 14px 14px; overflow-x: auto; font-family: var(--f-mono); font-size: .8rem; line-height: 1.6; color: var(--code-ink); tab-size: 4; }
+.code .c { color: var(--code-dim); }
+.copy { font: 600 .72rem var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+.code .copy { background: transparent; color: var(--code-ink); border-color: color-mix(in srgb, var(--code-dim) 45%, transparent); }
+.copy.ok { color: var(--ok); }
+.code .copy.ok { color: var(--ok); }
+
+.note { margin: 16px 0; padding: 12px 16px; border-radius: var(--r); background: var(--surface-2); font-size: .94rem; }
+.note b:first-child { display: block; margin-bottom: 2px; }
+.note.warn { background: var(--warn-soft); }
+.note.warn b:first-child { color: var(--warn); }
+.note.tip b:first-child { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: var(--r); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; background: var(--surface); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.layer { padding: 12px 14px; border-radius: var(--r); background: var(--surface); border-top: 4px solid var(--c); }
+.layer b { font-family: var(--f-display); display: block; }
+.layer small { color: var(--muted); font-size: .84rem; line-height: 1.45; display: block; margin-top: 4px; }
+
+/* tasks */
+.tasks { margin: 34px 0 0; padding: 20px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.tasks-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.tasks-head h2 { margin: 0 !important; font-size: 1.2rem !important; }
+.tasks-count { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.task { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 9px 4px; border-top: 1px solid var(--line); cursor: pointer; }
+.task:first-of-type { border-top: 0; }
+.task input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--ok); cursor: pointer; }
+.task span { font-size: .95rem; }
+.task input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.task small { display: block; color: var(--muted); font-size: .8rem; text-decoration: none; }
+.tasks-foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 14px; }
+.notes { margin-top: 18px; display: grid; gap: 6px; }
+.notes label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+.notes textarea { width: 100%; min-height: 96px; resize: vertical; font: .92rem/1.55 var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+.pager a { text-decoration: none; font-weight: 600; }
+.done-stamp { font-size: .8rem; color: var(--ok); font-weight: 600; }
+
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 99px; font-size: .88rem; transition: opacity .2s, transform .2s; z-index: 20; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 16px 70px; }
+  .rail { position: static; max-height: none; overflow: visible; }
+  .rail details { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+  .rail details summary { display: flex; justify-content: space-between; padding: 11px 14px; cursor: pointer; font-weight: 600; list-style: none; }
+  .rail details summary::-webkit-details-marker { display: none; }
+  .rail details[open] summary { border-bottom: 1px solid var(--line); }
+  .rail .rail-body { padding: 10px 6px 0; }
+  .layers { grid-template-columns: minmax(0, 1fr); }
+  .sync { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#home">Data Engineer <span>×</span> Claude</a>
+    <div class="overall" aria-label="Tiến độ tổng">
+      <div class="bar"><i id="overallBar"></i></div>
+      <span class="overall-num" id="overallNum">0/0</span>
+    </div>
+    <span class="sync" id="sync" data-s="local">Lưu trên trình duyệt này</span>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="rail">
+    <details id="railDetails" open>
+      <summary><span>Mục lục khoá học</span><span id="railSummaryPct"></span></summary>
+      <div class="rail-body">
+        <p class="rail-label">Bắt đầu</p>
+        <ul class="nav" id="navStart"></ul>
+        <p class="rail-label">Các module</p>
+        <ul class="nav" id="navModules"></ul>
+        <p class="rail-label">Tra cứu</p>
+        <ul class="nav" id="navRef"></ul>
+      </div>
+    </details>
+  </aside>
+
+  <main id="main">
+
+<!-- ============ HOME ============ -->
+<section class="view" id="home" data-title="Tổng quan" data-group="start" data-no="◎">
+  <div class="hero">
+    <span class="eyebrow">Khoá tự học · 11 module · ~4 tuần buổi tối</span>
+    <h1>Làm Data Engineer<br>cùng <em>Claude</em></h1>
+    <p class="lede">Bạn sẽ dựng một pipeline dữ liệu thật cho một nhà sách online giả lập: sinh dữ liệu bẩn, nạp vào DuckDB, biến đổi bằng dbt, kiểm thử, tự động hoá, rồi dùng Claude API để phân tích đánh giá của khách. Claude Code làm cặp đôi lập trình với bạn ở mọi bước. Bạn vẫn là người quyết định và kiểm chứng.</p>
+  </div>
+
+  <div class="resume" id="resumeBox">
+    <p id="resumeText">Bắt đầu từ Module 0 để cài đặt môi trường.</p>
+    <a class="btn btn-primary" id="resumeBtn" href="#m0">Bắt đầu học →</a>
+  </div>
+
+  <h2>Pipeline bạn sẽ xây</h2>
+  <div class="pipe-wrap">
+    <svg class="pipe" viewBox="0 0 900 220" role="img" aria-label="Sơ đồ pipeline: file CSV nguồn, nạp vào raw trong DuckDB, dbt staging, marts, làm giàu bằng Claude API, dashboard">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+      </defs>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr)">
+        <line x1="128" y1="70" x2="160" y2="70"/>
+        <line x1="288" y1="70" x2="320" y2="70"/>
+        <line x1="448" y1="70" x2="480" y2="70"/>
+        <line x1="608" y1="70" x2="640" y2="70"/>
+        <line x1="768" y1="70" x2="790" y2="70"/>
+      </g>
+      <g>
+        <rect x="20" y="40" width="108" height="60" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="74" y="66" text-anchor="middle" font-weight="600" font-size="13">Nguồn</text>
+        <text x="74" y="84" text-anchor="middle" class="t-mono">orders_*.csv</text>
+
+        <rect x="160" y="40" width="128" height="60" rx="8" fill="var(--surface)" stroke="var(--bronze)" stroke-width="2"/>
+        <text x="224" y="66" text-anchor="middle" font-weight="600" font-size="13">raw · bronze</text>
+        <text x="224" y="84" text-anchor="middle" class="t-mono">load_raw.py</text>
+
+        <rect x="320" y="40" width="128" height="60" rx="8" fill="var(--surface)" stroke="var(--silver)" stroke-width="2"/>
+        <text x="384" y="66" text-anchor="middle" font-weight="600" font-size="13">staging · silver</text>
+        <text x="384" y="84" text-anchor="middle" class="t-mono">stg_*.sql (dbt)</text>
+
+        <rect x="480" y="40" width="128" height="60" rx="8" fill="var(--surface)" stroke="var(--gold)" stroke-width="2"/>
+        <text x="544" y="66" text-anchor="middle" font-weight="600" font-size="13">marts · gold</text>
+        <text x="544" y="84" text-anchor="middle" class="t-mono">fct_ / dim_</text>
+
+        <rect x="640" y="40" width="128" height="60" rx="8" fill="var(--surface)" stroke="var(--claude)" stroke-width="2"/>
+        <text x="704" y="66" text-anchor="middle" font-weight="600" font-size="13">enrich</text>
+        <text x="704" y="84" text-anchor="middle" class="t-mono">Claude API</text>
+
+        <rect x="792" y="40" width="90" height="60" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="837" y="66" text-anchor="middle" font-weight="600" font-size="13">Dashboard</text>
+        <text x="837" y="84" text-anchor="middle" class="t-mono">BI</text>
+      </g>
+      <g stroke="var(--claude)" stroke-dasharray="3 3" stroke-width="1">
+        <line x1="74" y1="100" x2="74" y2="130"/><line x1="224" y1="100" x2="224" y2="130"/><line x1="384" y1="100" x2="384" y2="130"/>
+        <line x1="544" y1="100" x2="544" y2="130"/><line x1="704" y1="100" x2="704" y2="130"/><line x1="837" y1="100" x2="837" y2="130"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="74" y="148" class="t-claude">sinh dữ liệu</text><text x="74" y="163" class="t-small">profiling · M2</text>
+        <text x="224" y="148" class="t-claude">viết ingest</text><text x="224" y="163" class="t-small">idempotent · M3</text>
+        <text x="384" y="148" class="t-claude">viết model + test</text><text x="384" y="163" class="t-small">dbt · M4–M5</text>
+        <text x="544" y="148" class="t-claude">tối ưu, review</text><text x="544" y="163" class="t-small">SQL · M6</text>
+        <text x="704" y="148" class="t-claude">LLM trong pipeline</text><text x="704" y="163" class="t-small">structured output · M9</text>
+        <text x="837" y="148" class="t-claude">dựng báo cáo</text><text x="837" y="163" class="t-small">capstone · M10</text>
+      </g>
+      <text x="20" y="200" class="t-small">Đường nét đứt màu cam: chỗ Claude Code tham gia. Tự động hoá (M7) và mở rộng Claude bằng MCP, Skills, Hooks (M8) bao quanh toàn bộ pipeline.</text>
+    </svg>
+  </div>
+
+  <h2>Lộ trình 4 tuần</h2>
+  <p>Mỗi tuần khoảng 5–7 giờ. Đi chậm cũng được, quan trọng là tự gõ lệnh và đọc kỹ mọi thứ Claude viết ra.</p>
+  <div class="weeks">
+    <div class="week"><b>Tuần 1 · Nền móng</b><span>M0 cài đặt, M1 cách làm việc với Claude Code, M2 sinh và khám phá dữ liệu.</span></div>
+    <div class="week"><b>Tuần 2 · Pipeline lõi</b><span>M3 ingestion idempotent, M4 transform bằng dbt.</span></div>
+    <div class="week"><b>Tuần 3 · Tin cậy được</b><span>M5 data quality, M6 debug và tối ưu SQL, M7 tự động hoá.</span></div>
+    <div class="week"><b>Tuần 4 · Nâng cao</b><span>M8 MCP, Skills, Hooks; M9 Claude API trong pipeline; M10 capstone.</span></div>
+  </div>
+
+  <h2>Tất cả module</h2>
+  <div class="cards" id="moduleCards"></div>
+
+  <h2>Cách dùng trang này</h2>
+  <ul>
+    <li>Mỗi module kết thúc bằng một <b>checklist</b>. Tích từng mục khi bạn làm xong; thanh tiến độ phía trên cập nhật ngay.</li>
+    <li>Ô <b>Ghi chú</b> cuối mỗi module để bạn ghi lại lỗi gặp phải, lệnh hay, câu hỏi còn mở.</li>
+    <li>Khối màu cam là <b>prompt mẫu</b> để dán vào Claude Code; khối nền tối là <b>code/lệnh</b>. Cả hai đều có nút Sao chép.</li>
+    <li>Tiến độ được lưu vào tài khoản Claude của bạn khi trang mở trong claude.ai, nên mở trên máy khác vẫn thấy. Nếu không, nó được lưu trên trình duyệt này.</li>
+  </ul>
+</section>
+
+<!-- ============ M0 ============ -->
+<section class="view" id="m0" data-title="Cài đặt môi trường" data-group="module" data-no="M0" data-blurb="Claude Code, uv, DuckDB, dbt và khung dự án bookshop-data.">
+  <header>
+    <span class="eyebrow">Module 0 · Tuần 1</span>
+    <h1>Cài đặt môi trường</h1>
+    <p class="lede">Một máy Mac, một terminal và khoảng 45 phút. Cuối module bạn có dự án <code>bookshop-data</code> chạy được và đã mở Claude Code trong đó.</p>
+    <div class="meta"><span class="chip">45 phút</span><span class="chip">macOS · Python 3.11+</span></div>
+  </header>
+
+  <h2>Bộ công cụ</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Công cụ</th><th>Vai trò</th><th>Vì sao chọn</th></tr>
+    <tr><td><b>Claude Code</b></td><td>Cặp đôi lập trình: đọc file, chạy lệnh, sửa code</td><td>Làm việc ngay trong repo, thấy được dữ liệu thật</td></tr>
+    <tr><td><b>uv</b></td><td>Quản lý Python và thư viện</td><td>Nhanh, một lệnh tạo môi trường tái lập được</td></tr>
+    <tr><td><b>DuckDB</b></td><td>Data warehouse chạy trong một file</td><td>SQL chuẩn, đọc CSV/Parquet trực tiếp, không cần server</td></tr>
+    <tr><td><b>dbt-duckdb</b></td><td>Transform bằng SQL có version, test, lineage</td><td>Chuẩn công nghiệp, kỹ năng mang sang Snowflake/BigQuery được</td></tr>
+    <tr><td><b>Anthropic SDK</b></td><td>Gọi Claude API trong pipeline</td><td>Dùng ở Module 9</td></tr>
+  </table></div>
+
+  <h2>Cài đặt</h2>
+  <div class="code" data-lang="bash"><pre><span class="c"># Claude Code (bỏ qua nếu đã dùng trong app Claude desktop)</span>
+curl -fsSL https://claude.ai/install.sh | bash
+
+<span class="c"># Python toolchain và tiện ích</span>
+curl -LsSf https://astral.sh/uv/install.sh | sh
+brew install duckdb jq</pre></div>
+
+  <h2>Khung dự án</h2>
+  <div class="code" data-lang="bash"><pre>uv init bookshop-data &amp;&amp; cd bookshop-data
+uv add duckdb pandas faker dbt-duckdb anthropic pydantic
+uv add --dev pytest sqlfluff
+mkdir -p data/raw ingest enrich tests docs scripts
+printf "warehouse.duckdb\n.env\ndata/raw/\n" &gt;&gt; .gitignore
+git init &amp;&amp; git add -A &amp;&amp; git commit -m "chore: khởi tạo dự án"
+claude</pre></div>
+
+  <p>Cấu trúc đích sau cả khoá học:</p>
+  <div class="code" data-lang="text"><pre>bookshop-data/
+├── CLAUDE.md              <span class="c"># "bộ nhớ dự án" cho Claude (M1)</span>
+├── .claude/               <span class="c"># settings, skills, agents, hooks (M1, M8)</span>
+├── data/raw/              <span class="c"># CSV nguồn (M2)</span>
+├── ingest/load_raw.py     <span class="c"># nạp raw (M3)</span>
+├── transform/             <span class="c"># dự án dbt (M4–M6)</span>
+├── enrich/                <span class="c"># Claude API (M9)</span>
+├── tests/                 <span class="c"># pytest (M3, M5)</span>
+├── Makefile               <span class="c"># chạy toàn pipeline (M7)</span>
+└── warehouse.duckdb       <span class="c"># kho dữ liệu, không commit</span></pre></div>
+
+  <div class="note tip"><b>Mẹo</b>Nếu bạn dùng app Claude desktop, mở thư mục <code>bookshop-data</code> làm project folder để Claude làm việc trực tiếp trong đó.</div>
+
+  <div class="prompt"><div class="prompt-head"><span>Prompt đầu tiên</span></div><pre>Kiểm tra môi trường giúp mình: chạy `uv run python -c "import duckdb, dbt, anthropic; print('ok')"`, `duckdb --version`, `uv run dbt --version`. Báo lại phiên bản từng công cụ và chỉ ra cái nào thiếu. Đừng cài thêm gì khi chưa hỏi mình.</pre></div>
+
+  <div class="tasks" data-module="m0">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m0.install"><span>Cài xong uv, DuckDB CLI, jq; <code>claude</code> mở được trong terminal hoặc app</span></label>
+    <label class="task"><input type="checkbox" data-id="m0.project"><span>Tạo dự án <code>bookshop-data</code> với đủ thư viện và commit đầu tiên</span></label>
+    <label class="task"><input type="checkbox" data-id="m0.verify"><span>Chạy prompt kiểm tra môi trường, mọi thứ báo ok</span></label>
+  </div>
+</section>
+
+<!-- ============ M1 ============ -->
+<section class="view" id="m1" data-title="Làm việc với Claude Code" data-group="module" data-no="M1" data-blurb="CLAUDE.md, quyền, plan mode và vòng lặp Khám phá → Kế hoạch → Code → Kiểm chứng.">
+  <header>
+    <span class="eyebrow">Module 1 · Tuần 1</span>
+    <h1>Làm việc với Claude Code</h1>
+    <p class="lede">Claude Code không phải ô chat sinh code để copy. Nó đọc repo, chạy lệnh, thấy kết quả và tự sửa. Module này dạy bạn đặt luật chơi để nó làm việc như một kỹ sư dữ liệu cẩn thận.</p>
+    <div class="meta"><span class="chip">1,5 giờ</span><span class="chip">Nền tảng cho mọi module sau</span></div>
+  </header>
+
+  <h2>Vòng lặp làm việc chuẩn</h2>
+  <ol>
+    <li><b>Khám phá:</b> bảo Claude đọc file, xem schema, chạy query thử. Chưa cho sửa gì.</li>
+    <li><b>Kế hoạch:</b> dùng <b>plan mode</b> (Shift+Tab trong terminal, hoặc chọn chế độ Plan ở ô chat của app). Claude chỉ đề xuất, bạn duyệt hoặc chỉnh.</li>
+    <li><b>Code:</b> cho Claude thực hiện theo kế hoạch đã duyệt.</li>
+    <li><b>Kiểm chứng:</b> yêu cầu chạy test, đếm dòng, so sánh số liệu. Không chấp nhận "chắc là đúng".</li>
+    <li><b>Commit:</b> mỗi bước nhỏ một commit, để dễ quay lui.</li>
+  </ol>
+
+  <h2>CLAUDE.md: bộ nhớ của dự án</h2>
+  <p>Claude đọc file <code>CLAUDE.md</code> ở gốc repo mỗi khi bắt đầu phiên. Đây là nơi ghi quy ước, lệnh hay dùng và những điều cấm. Gõ <code>/init</code> để Claude tự soạn bản nháp, sau đó bạn sửa lại cho đúng ý.</p>
+  <div class="code" data-lang="markdown · CLAUDE.md"><pre># bookshop-data
+
+Pipeline dữ liệu cho nhà sách online (dữ liệu giả lập, dùng để học).
+
+## Stack
+- Python quản lý bằng uv; luôn chạy qua `uv run ...`
+- Kho: DuckDB tại `warehouse.duckdb`
+- Transform: dbt-duckdb trong `transform/`
+
+## Lệnh
+- Nạp raw: `uv run python ingest/load_raw.py`
+- Build + test dbt: `uv run dbt build --project-dir transform --profiles-dir transform`
+- Test Python: `uv run pytest -q`
+
+## Quy ước dữ liệu
+- Tên bảng/cột snake_case. Tiền tệ là VND kiểu BIGINT, cột kết thúc bằng `_vnd`
+- Timestamp lưu UTC, cột kết thúc bằng `_at`
+- Lớp: raw (nguyên trạng, all varchar) → staging `stg_` → intermediate `int_` → marts `fct_`/`dim_`
+- Mọi model có test `unique` + `not_null` cho khoá chính
+- Không `SELECT *` trong marts
+
+## Quy tắc an toàn
+- Không bao giờ đọc hoặc in nội dung `.env`
+- Không xoá file trong `data/raw/`
+- Trước khi khẳng định số liệu, phải chạy query và dán kết quả</pre></div>
+
+  <h2>Quyền: cho phép cái an toàn, chặn cái nguy hiểm</h2>
+  <p>Để đỡ phải bấm duyệt liên tục, cho phép trước các lệnh chỉ đọc hoặc chạy test. File <code>.claude/settings.json</code> được commit cùng repo:</p>
+  <div class="code" data-lang="json · .claude/settings.json"><pre>{
+  "permissions": {
+    "allow": [
+      "Bash(uv run dbt:*)",
+      "Bash(uv run pytest:*)",
+      "Bash(duckdb:*)",
+      "Bash(git diff:*)",
+      "Bash(git status)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Bash(rm -rf:*)"
+    ]
+  }
+}</pre></div>
+
+  <h2>Quản lý ngữ cảnh</h2>
+  <ul>
+    <li><code>/clear</code> khi chuyển sang việc không liên quan. Ngữ cảnh sạch thì Claude ít nhầm hơn.</li>
+    <li><code>/compact</code> khi phiên dài mà vẫn cần giữ mạch.</li>
+    <li>Nhắc file bằng <code>@</code> (ví dụ <code>@transform/models/staging/stg_orders.sql</code>) để Claude đọc đúng chỗ.</li>
+    <li>Cho Claude <b>tiêu chí hoàn thành có thể kiểm chứng</b>: "xong khi <code>dbt build</code> pass và số dòng fct_orders bằng số order_id duy nhất trong raw".</li>
+  </ul>
+
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu · plan mode</span></div><pre>Mình muốn thêm một script scripts/row_counts.py in ra số dòng của mọi bảng trong warehouse.duckdb, nhóm theo schema. Lên kế hoạch trước: file nào sẽ tạo, hàm nào, cách xử lý khi file DB chưa tồn tại. Chưa viết code.</pre></div>
+
+  <div class="note warn"><b>Bẫy hay gặp</b>Prompt mơ hồ kiểu "làm cho pipeline tốt hơn" khiến Claude sửa lan man. Hãy nêu rõ phạm vi (file nào), ràng buộc (không đổi schema) và cách kiểm chứng.</div>
+
+  <div class="tasks" data-module="m1">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m1.claudemd"><span>Chạy <code>/init</code>, chỉnh CLAUDE.md theo mẫu và commit</span></label>
+    <label class="task"><input type="checkbox" data-id="m1.perms"><span>Tạo <code>.claude/settings.json</code> với allow/deny hợp lý</span></label>
+    <label class="task"><input type="checkbox" data-id="m1.plan"><span>Dùng plan mode cho task row_counts.py, sửa kế hoạch ít nhất một lần rồi mới cho code</span></label>
+    <label class="task"><input type="checkbox" data-id="m1.verify"><span>Yêu cầu Claude chạy script và chứng minh kết quả, rồi commit</span></label>
+  </div>
+</section>
+
+<!-- ============ M2 ============ -->
+<section class="view" id="m2" data-title="Sinh và khám phá dữ liệu" data-group="module" data-no="M2" data-blurb="Tạo dữ liệu bẩn có chủ đích, profiling bằng DuckDB, viết data dictionary.">
+  <header>
+    <span class="eyebrow">Module 2 · Tuần 1</span>
+    <h1>Sinh và khám phá dữ liệu</h1>
+    <p class="lede">Dữ liệu thật luôn bẩn. Ta cố ý cài lỗi vào dữ liệu giả lập, rồi luyện cách cùng Claude phát hiện chúng. Các lỗi này sẽ là mục tiêu cho test ở Module 5.</p>
+    <div class="meta"><span class="chip">2 giờ</span><span class="chip">DuckDB · Faker</span></div>
+  </header>
+
+  <h2>Bước 1 · Sinh dữ liệu có lỗi cài sẵn</h2>
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>Viết scripts/generate_seed.py dùng Faker locale vi_VN, seed cố định 42, sinh vào data/raw/:
+- customers_2026-11-01.csv: 5.000 khách (customer_id, full_name, email, city, created_at)
+- orders_2026-11-01.csv: 50.000 đơn (order_id, customer_id, order_ts, status, amount_vnd, payment_method)
+- reviews_2026-11-01.csv: 8.000 đánh giá tiếng Việt tự nhiên (review_id, order_id, rating 1-5, review_text, created_at)
+
+Cố ý cài các lỗi sau và ghi danh sách lỗi vào docs/injected_defects.md:
+1. ~0,5% order_id bị trùng
+2. ~1% amount_vnd âm hoặc bằng 0
+3. ~2% order_ts có múi giờ +07:00, phần còn lại là UTC không ghi múi giờ
+4. ~1% orders có customer_id không tồn tại
+5. status viết không đồng nhất (paid, PAID, Paid)
+6. ~3% review_text rỗng
+
+Chạy script, sau đó đếm số dòng mỗi file để chứng minh.</pre></div>
+
+  <h2>Bước 2 · Profiling bằng DuckDB</h2>
+  <p>DuckDB đọc CSV trực tiếp. Lệnh <code>SUMMARIZE</code> cho ngay kiểu dữ liệu, min, max, số giá trị khác nhau và tỉ lệ null của từng cột.</p>
+  <div class="code" data-lang="sql · duckdb"><pre>SUMMARIZE SELECT * FROM read_csv('data/raw/orders_*.csv', union_by_name = true);
+
+<span class="c">-- order_id trùng</span>
+SELECT order_id, count(*) AS n
+FROM read_csv('data/raw/orders_*.csv')
+GROUP BY order_id HAVING count(*) &gt; 1
+ORDER BY n DESC LIMIT 10;
+
+<span class="c">-- các biến thể của status</span>
+SELECT status, count(*) FROM read_csv('data/raw/orders_*.csv') GROUP BY ALL ORDER BY 2 DESC;</pre></div>
+
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>Profile 3 file trong data/raw bằng DuckDB CLI. Với mỗi cột: kiểu dữ liệu suy ra, % null, số giá trị khác nhau, min/max, và mọi điểm bất thường. Mỗi nhận định phải kèm câu query bạn đã chạy và kết quả. Ghi lại thành docs/data_dictionary.md (bảng markdown cho từng file, thêm mục "Vấn đề chất lượng phát hiện được"). Chưa đọc docs/injected_defects.md.</pre></div>
+
+  <div class="note tip"><b>Bài tập kiểm tra chéo</b>Sau khi Claude viết xong data dictionary, mới mở <code>docs/injected_defects.md</code> và so sánh. Lỗi nào Claude bỏ sót? Vì sao? Ghi vào ô Ghi chú bên dưới.</div>
+
+  <div class="note warn"><b>Bẫy hay gặp</b>Nếu không yêu cầu "kèm query và kết quả", mô hình ngôn ngữ có thể đưa ra con số nghe hợp lý nhưng chưa từng được tính. Luôn bắt Claude chạy rồi mới kết luận.</div>
+
+  <div class="tasks" data-module="m2">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m2.seed"><span>Sinh 3 file CSV và <code>docs/injected_defects.md</code></span></label>
+    <label class="task"><input type="checkbox" data-id="m2.summarize"><span>Tự tay chạy <code>SUMMARIZE</code> trong DuckDB CLI và đọc hiểu từng cột</span></label>
+    <label class="task"><input type="checkbox" data-id="m2.dict"><span>Có <code>docs/data_dictionary.md</code> với query chứng minh cho mỗi nhận định</span></label>
+    <label class="task"><input type="checkbox" data-id="m2.crosscheck"><span>So sánh với danh sách lỗi cài sẵn, ghi lại lỗi bị bỏ sót</span></label>
+  </div>
+</section>
+
+<!-- ============ M3 ============ -->
+<section class="view" id="m3" data-title="Ingestion idempotent" data-group="module" data-no="M3" data-blurb="Nạp file mới vào raw, chạy lại không trùng, xử lý schema drift.">
+  <header>
+    <span class="eyebrow">Module 3 · Tuần 2</span>
+    <h1>Ingestion idempotent</h1>
+    <p class="lede">Một job nạp dữ liệu tốt có thể chạy lại bao nhiêu lần cũng cho cùng kết quả. Đó là <b>idempotency</b>, tính chất quan trọng nhất của pipeline khi có sự cố và phải chạy lại.</p>
+    <div class="meta"><span class="chip">2 giờ</span><span class="chip">Python · DuckDB</span></div>
+  </header>
+
+  <h2>Các kiểu nạp</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Kiểu</th><th>Cách làm</th><th>Khi nào dùng</th></tr>
+    <tr><td>Full refresh</td><td>Xoá và nạp lại toàn bộ</td><td>Bảng nhỏ, nguồn không có mốc thời gian</td></tr>
+    <tr><td>Append theo file</td><td>Ghi nhận file đã nạp trong load log, chỉ nạp file mới</td><td>Nguồn đổ file theo ngày (bài này)</td></tr>
+    <tr><td>Incremental theo watermark</td><td>Lưu <code>max(updated_at)</code>, lần sau lấy phần lớn hơn</td><td>Nguồn là database hoặc API có cột cập nhật</td></tr>
+  </table></div>
+
+  <h2>Code tham chiếu</h2>
+  <p>Đây là phiên bản đã chạy thử với DuckDB 2.0. Bạn nên để Claude tự viết trước theo prompt bên dưới, rồi so sánh.</p>
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>Viết ingest/load_raw.py nạp các file data/raw/{orders,customers,reviews}_*.csv vào schema raw của warehouse.duckdb.
+Yêu cầu:
+- Lớp raw giữ nguyên trạng: mọi cột là VARCHAR, thêm _source_file và _loaded_at
+- Có bảng raw._load_log ghi file đã nạp; chạy lại không nạp trùng
+- Mỗi file nạp trong một transaction, lỗi thì rollback
+Sau đó viết tests/test_load_raw.py chứng minh: chạy 2 lần liên tiếp thì số dòng không đổi; thêm 1 file mới thì chỉ file đó được nạp. Test dùng thư mục tạm, không đụng warehouse.duckdb thật.</pre></div>
+
+  <div class="code" data-lang="python · ingest/load_raw.py"><pre>from pathlib import Path
+import duckdb
+
+DB = "warehouse.duckdb"
+RAW = Path("data/raw")
+
+def load_new_files(con, pattern: str, table: str) -&gt; int:
+    con.execute("CREATE SCHEMA IF NOT EXISTS raw")
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS raw._load_log (
+            file_name    VARCHAR PRIMARY KEY,
+            target_table VARCHAR,
+            row_count    BIGINT,
+            loaded_at    TIMESTAMP DEFAULT current_timestamp
+        )""")
+    done = {r[0] for r in con.execute("SELECT file_name FROM raw._load_log").fetchall()}
+    loaded = 0
+    for f in sorted(RAW.glob(pattern)):
+        if f.name in done:
+            continue
+        con.execute("BEGIN TRANSACTION")
+        try:
+            con.execute(f"""
+                CREATE TABLE IF NOT EXISTS raw.{table} AS
+                SELECT *, ''::VARCHAR AS _source_file, current_timestamp AS _loaded_at
+                FROM read_csv('{f}', all_varchar = true) LIMIT 0""")
+            con.execute(f"""
+                INSERT INTO raw.{table} BY NAME
+                SELECT *, '{f.name}' AS _source_file, current_timestamp AS _loaded_at
+                FROM read_csv('{f}', all_varchar = true)""")
+            n = con.execute(
+                f"SELECT count(*) FROM raw.{table} WHERE _source_file = ?", [f.name]
+            ).fetchone()[0]
+            con.execute(
+                "INSERT INTO raw._load_log (file_name, target_table, row_count) VALUES (?, ?, ?)",
+                [f.name, table, n],
+            )
+            con.execute("COMMIT")
+            loaded += 1
+        except Exception:
+            con.execute("ROLLBACK")
+            raise
+    return loaded
+
+if __name__ == "__main__":
+    con = duckdb.connect(DB)
+    for table in ("customers", "orders", "reviews"):
+        print(table, load_new_files(con, f"{table}_*.csv", table))</pre></div>
+
+  <h2>Bài tập: schema drift</h2>
+  <p>Tạo file <code>orders_2026-11-02.csv</code> có thêm cột <code>voucher_code</code>. Chạy lại script: DuckDB báo <code>Binder Error ... does not have a column with name "voucher_code"</code> và transaction được rollback, nên dữ liệu cũ an toàn. Giờ quyết định chính sách:</p>
+  <ul>
+    <li><b>Fail to nhanh</b> (hiện tại): an toàn nhất, cần người xử lý.</li>
+    <li><b>Tự thêm cột</b>: <code>ALTER TABLE ... ADD COLUMN</code> cho cột mới, các dòng cũ là NULL.</li>
+    <li><b>Cách ly</b>: chuyển file lạ vào <code>data/quarantine/</code> và cảnh báo.</li>
+  </ul>
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>load_raw.py đang fail khi file mới có thêm cột. Đề xuất 2 phương án xử lý schema drift kèm ưu nhược điểm, chưa sửa code. Sau khi mình chọn, implement và thêm test cho trường hợp thêm cột và trường hợp mất cột.</pre></div>
+
+  <div class="tasks" data-module="m3">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m3.script"><span>Có <code>ingest/load_raw.py</code> nạp đủ 3 bảng vào schema raw</span></label>
+    <label class="task"><input type="checkbox" data-id="m3.idem"><span>Chạy 2 lần liên tiếp, xác nhận số dòng không đổi</span></label>
+    <label class="task"><input type="checkbox" data-id="m3.tests"><span>pytest chứng minh idempotency và nạp file mới, chạy xanh</span></label>
+    <label class="task"><input type="checkbox" data-id="m3.drift"><span>Tái hiện schema drift, chọn chính sách và implement</span></label>
+  </div>
+</section>
+
+<!-- ============ M4 ============ -->
+<section class="view" id="m4" data-title="Transform với dbt" data-group="module" data-no="M4" data-blurb="Staging, intermediate, marts; sources; lineage và docs.">
+  <header>
+    <span class="eyebrow">Module 4 · Tuần 2</span>
+    <h1>Transform với dbt</h1>
+    <p class="lede">dbt biến các câu SELECT thành một đồ thị model có thứ tự, test và tài liệu. Claude rất mạnh ở việc viết SQL lặp lại theo quy ước, còn bạn giữ phần thiết kế mô hình dữ liệu.</p>
+    <div class="meta"><span class="chip">3 giờ</span><span class="chip">dbt-duckdb</span></div>
+  </header>
+
+  <h2>Ba lớp dữ liệu</h2>
+  <div class="layers">
+    <div class="layer" style="--c: var(--silver)"><b>staging</b><small>1 model cho 1 bảng nguồn. Đổi tên, ép kiểu, chuẩn hoá giá trị, loại trùng. Không join.</small></div>
+    <div class="layer" style="--c: var(--accent)"><b>intermediate</b><small>Logic nghiệp vụ trung gian: join, gom nhóm, tính cờ. Không phơi ra cho BI.</small></div>
+    <div class="layer" style="--c: var(--gold)"><b>marts</b><small>Bảng fact và dimension cho người dùng cuối: <code>fct_orders</code>, <code>dim_customers</code>.</small></div>
+  </div>
+
+  <h2>Cấu hình</h2>
+  <div class="code" data-lang="yaml · transform/profiles.yml"><pre>bookshop:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../warehouse.duckdb
+      threads: 4</pre></div>
+  <div class="code" data-lang="yaml · transform/dbt_project.yml"><pre>name: bookshop
+version: "1.0.0"
+profile: bookshop
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  bookshop:
+    staging:      { +materialized: view,  +schema: staging }
+    intermediate: { +materialized: view,  +schema: intermediate }
+    marts:        { +materialized: table, +schema: marts }</pre></div>
+  <div class="code" data-lang="yaml · transform/models/staging/_sources.yml"><pre>version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: orders
+      - name: customers
+      - name: reviews</pre></div>
+
+  <h2>Một model staging mẫu</h2>
+  <div class="code" data-lang="sql · models/staging/stg_orders.sql"><pre>with source as (
+    select * from {{ source('raw', 'orders') }}
+),
+
+typed as (
+    select
+        order_id,
+        customer_id,
+        lower(trim(status))                          as status,
+        try_cast(amount_vnd as bigint)               as amount_vnd,
+        timezone('UTC', try_cast(order_ts as timestamptz)) as ordered_at,
+        payment_method,
+        _loaded_at
+    from source
+),
+
+deduped as (
+    select *
+    from typed
+    qualify row_number() over (partition by order_id order by _loaded_at desc) = 1
+)
+
+select * from deduped</pre></div>
+  <p>Chú ý: <code>qualify</code> loại trùng theo <code>order_id</code>, giữ bản nạp mới nhất. Phần chuẩn hoá múi giờ phụ thuộc cách bạn cài lỗi ở M2, hãy kiểm chứng bằng query trước khi tin.</p>
+
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>Đọc @docs/data_dictionary.md và @CLAUDE.md. Tạo dự án dbt trong transform/ theo cấu hình mình đã có, rồi viết:
+- stg_customers, stg_orders, stg_reviews (xử lý các vấn đề chất lượng đã ghi trong data dictionary)
+- int_orders_enriched: orders join customers, thêm cờ is_orphan khi customer không tồn tại
+- fct_orders (grain: 1 dòng / order hợp lệ) và dim_customers (thêm first_order_at, lifetime_value_vnd, order_count)
+Trước khi viết, nêu grain của từng model và hỏi mình nếu có điểm mơ hồ. Xong khi `dbt build` pass.</pre></div>
+
+  <div class="code" data-lang="bash"><pre>uv run dbt build --project-dir transform --profiles-dir transform
+uv run dbt docs generate --project-dir transform --profiles-dir transform
+uv run dbt docs serve --project-dir transform --profiles-dir transform   <span class="c"># xem lineage graph</span></pre></div>
+
+  <div class="note warn"><b>Bẫy hay gặp</b>Grain sai là lỗi đắt nhất trong data modeling: join làm nhân bản dòng khiến doanh thu tăng gấp đôi. Luôn hỏi Claude "grain của model này là gì" và kiểm tra bằng <code>count(*)</code> so với <code>count(distinct key)</code>.</div>
+
+  <div class="tasks" data-module="m4">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m4.setup"><span>Dự án dbt chạy được, <code>dbt debug</code> báo kết nối ok</span></label>
+    <label class="task"><input type="checkbox" data-id="m4.staging"><span>3 model staging xử lý đủ các lỗi trong data dictionary</span></label>
+    <label class="task"><input type="checkbox" data-id="m4.marts"><span><code>fct_orders</code> và <code>dim_customers</code> build thành công</span></label>
+    <label class="task"><input type="checkbox" data-id="m4.grain"><span>Tự viết query kiểm tra grain của fct_orders (count = count distinct)</span></label>
+    <label class="task"><input type="checkbox" data-id="m4.docs"><span>Mở dbt docs, xem lineage graph và giải thích được từng mũi tên</span></label>
+  </div>
+</section>
+
+<!-- ============ M5 ============ -->
+<section class="view" id="m5" data-title="Chất lượng dữ liệu" data-group="module" data-no="M5" data-blurb="Generic, singular và unit test; contract; bắt các lỗi đã cài ở M2.">
+  <header>
+    <span class="eyebrow">Module 5 · Tuần 3</span>
+    <h1>Chất lượng dữ liệu</h1>
+    <p class="lede">Pipeline chỉ có giá trị khi người dùng tin số liệu. Mục tiêu module này: mỗi lỗi bạn cài ở Module 2 đều bị ít nhất một test bắt được.</p>
+    <div class="meta"><span class="chip">2 giờ</span><span class="chip">dbt tests · pytest</span></div>
+  </header>
+
+  <h2>Các loại test trong dbt</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Loại</th><th>Ví dụ</th><th>Bắt được</th></tr>
+    <tr><td>Generic</td><td><code>unique</code>, <code>not_null</code>, <code>accepted_values</code>, <code>relationships</code></td><td>Trùng khoá, null, giá trị lạ, khoá ngoại mồ côi</td></tr>
+    <tr><td>Singular</td><td>File SQL trong <code>tests/</code> trả về dòng vi phạm</td><td>Luật nghiệp vụ riêng: doanh thu không âm</td></tr>
+    <tr><td>Unit test</td><td><code>unit_tests:</code> với input/expected giả</td><td>Logic SQL sai, trước khi chạm dữ liệu thật</td></tr>
+    <tr><td>Source freshness</td><td><code>loaded_at_field</code> + ngưỡng</td><td>Nguồn ngừng đổ dữ liệu</td></tr>
+    <tr><td>Contract</td><td><code>contract: {enforced: true}</code></td><td>Model đổi tên cột hoặc kiểu làm vỡ downstream</td></tr>
+  </table></div>
+
+  <div class="code" data-lang="yaml · models/marts/_marts.yml"><pre>version: 2
+models:
+  - name: fct_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pending', 'paid', 'shipped', 'cancelled', 'refunded']</pre></div>
+  <p>Cú pháp <code>arguments:</code> dùng cho dbt 1.10 trở lên. Nếu bạn dùng bản cũ hơn, đặt <code>to</code>, <code>field</code>, <code>values</code> trực tiếp dưới tên test.</p>
+
+  <div class="code" data-lang="sql · tests/assert_no_negative_revenue.sql"><pre><span class="c">-- Test pass khi câu này trả về 0 dòng</span>
+select order_id, amount_vnd
+from {{ ref('fct_orders') }}
+where amount_vnd &lt;= 0</pre></div>
+
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu · test trước</span></div><pre>Đọc @docs/injected_defects.md. Với mỗi lỗi, viết ít nhất một dbt test (generic hoặc singular) đặt ở lớp phù hợp. Chạy `dbt test` lên source raw để chứng minh test FAIL với dữ liệu bẩn, sau đó chạy trên staging/marts để chứng minh PASS sau khi làm sạch. Báo lại bảng: lỗi → test → kết quả trên raw → kết quả trên marts.</pre></div>
+
+  <div class="note tip"><b>Nguyên tắc</b>Một test chưa từng fail thì chưa chứng minh được gì. Luôn xem test fail ít nhất một lần với dữ liệu sai trước khi tin nó.</div>
+
+  <div class="tasks" data-module="m5">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m5.generic"><span>Khoá chính mọi model có <code>unique</code> + <code>not_null</code></span></label>
+    <label class="task"><input type="checkbox" data-id="m5.mapping"><span>Bảng đối chiếu: 6 lỗi cài sẵn → test bắt được từng lỗi</span></label>
+    <label class="task"><input type="checkbox" data-id="m5.fail"><span>Thấy từng test fail trên dữ liệu bẩn, pass sau khi làm sạch</span></label>
+    <label class="task"><input type="checkbox" data-id="m5.unit"><span>Viết một dbt unit test cho logic tính <code>lifetime_value_vnd</code></span></label>
+  </div>
+</section>
+
+<!-- ============ M6 ============ -->
+<section class="view" id="m6" data-title="Debug và tối ưu SQL" data-group="module" data-no="M6" data-blurb="Đọc lỗi dbt, EXPLAIN ANALYZE, incremental model, review diff.">
+  <header>
+    <span class="eyebrow">Module 6 · Tuần 3</span>
+    <h1>Debug và tối ưu SQL</h1>
+    <p class="lede">Phần lớn thời gian của data engineer là tìm vì sao số liệu sai hoặc job chạy chậm. Claude giúp đọc lỗi, đọc query plan và review thay đổi, nhưng bạn cần biết hỏi đúng.</p>
+    <div class="meta"><span class="chip">2 giờ</span><span class="chip">DuckDB · dbt</span></div>
+  </header>
+
+  <h2>Debug lỗi dbt</h2>
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>Chạy `uv run dbt build --select fct_orders+ --project-dir transform --profiles-dir transform`. Nếu có lỗi: đọc file SQL đã compile trong transform/target/, tìm nguyên nhân gốc (không chỉ triệu chứng), đề xuất cách sửa và giải thích vì sao. Chưa sửa khi mình chưa đồng ý.</pre></div>
+
+  <h2>Đọc query plan</h2>
+  <div class="code" data-lang="sql · duckdb"><pre>EXPLAIN ANALYZE
+SELECT c.city, date_trunc('month', o.ordered_at) AS month, sum(o.amount_vnd) AS revenue_vnd
+FROM main_marts.fct_orders o
+JOIN main_marts.dim_customers c USING (customer_id)
+GROUP BY ALL;</pre></div>
+  <p>dbt-duckdb đặt schema theo dạng <code>main_marts</code> (schema mặc định + tên schema tuỳ chỉnh). Bảo Claude giải thích từng toán tử trong plan, thời gian mỗi bước, và đâu là nút cổ chai.</p>
+
+  <h2>Model incremental</h2>
+  <p>Khi bảng fact lớn, build lại toàn bộ mỗi ngày rất tốn. Incremental model chỉ xử lý phần mới:</p>
+  <div class="code" data-lang="sql · models/marts/fct_orders.sql"><pre>{{ config(materialized='incremental', unique_key='order_id') }}
+
+select order_id, customer_id, status, amount_vnd, ordered_at, _loaded_at
+from {{ ref('int_orders_enriched') }}
+where not is_orphan
+{% if is_incremental() %}
+  and _loaded_at &gt; (select max(_loaded_at) from {{ this }})
+{% endif %}</pre></div>
+
+  <h2>Review thay đổi</h2>
+  <div class="code" data-lang="bash"><pre>git diff main -- transform/ | claude -p "Review diff dbt này: lỗi grain, join làm nhân dòng, null xử lý sai, vi phạm quy ước trong CLAUDE.md. Liệt kê theo mức độ nghiêm trọng, kèm dòng cụ thể."</pre></div>
+
+  <div class="tasks" data-module="m6">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m6.bug"><span>Cố ý làm hỏng một join, để Claude tìm nguyên nhân gốc từ SQL đã compile</span></label>
+    <label class="task"><input type="checkbox" data-id="m6.explain"><span>Chạy <code>EXPLAIN ANALYZE</code> và giải thích được bước tốn thời gian nhất</span></label>
+    <label class="task"><input type="checkbox" data-id="m6.incr"><span>Chuyển <code>fct_orders</code> sang incremental, chứng minh chạy lần 2 chỉ xử lý dòng mới</span></label>
+    <label class="task"><input type="checkbox" data-id="m6.review"><span>Review một diff bằng <code>claude -p</code> và xử lý ít nhất một góp ý</span></label>
+  </div>
+</section>
+
+<!-- ============ M7 ============ -->
+<section class="view" id="m7" data-title="Tự động hoá pipeline" data-group="module" data-no="M7" data-blurb="Makefile, lịch chạy, chế độ headless claude -p, CI với GitHub Actions.">
+  <header>
+    <span class="eyebrow">Module 7 · Tuần 3</span>
+    <h1>Tự động hoá pipeline</h1>
+    <p class="lede">Pipeline phải tự chạy hằng ngày và tự báo khi hỏng. Ta bắt đầu bằng Makefile và lịch chạy đơn giản, sau đó đưa Claude vào chế độ không tương tác để phân loại lỗi.</p>
+    <div class="meta"><span class="chip">2 giờ</span><span class="chip">make · cron · CI</span></div>
+  </header>
+
+  <h2>Một lệnh chạy cả pipeline</h2>
+  <div class="code" data-lang="makefile · Makefile"><pre>DBT = uv run dbt --no-use-colors
+DBT_ARGS = --project-dir transform --profiles-dir transform
+
+.PHONY: pipeline ingest transform enrich test
+
+pipeline: ingest transform enrich
+
+ingest:
+	uv run python ingest/load_raw.py
+
+transform:
+	$(DBT) build $(DBT_ARGS)
+
+enrich:
+	uv run python enrich/classify_reviews.py
+
+test:
+	uv run pytest -q &amp;&amp; $(DBT) test $(DBT_ARGS)</pre></div>
+
+  <h2>Lịch chạy</h2>
+  <div class="code" data-lang="crontab -e"><pre><span class="c"># 06:00 mỗi ngày</span>
+0 6 * * * cd ~/bookshop-data &amp;&amp; make pipeline &gt;&gt; logs/pipeline.log 2&gt;&amp;1</pre></div>
+  <p>Khi pipeline lớn hơn (nhiều nguồn, phụ thuộc phức tạp, cần retry và giao diện theo dõi), chuyển sang orchestrator như Dagster hoặc Airflow. Prompt gợi ý: "Chuyển Makefile này thành Dagster assets, mỗi model dbt là một asset, giữ nguyên thứ tự phụ thuộc."</p>
+
+  <h2>Claude headless: phân loại lỗi tự động</h2>
+  <p><code>claude -p</code> chạy một prompt rồi thoát, không cần tương tác, nên dùng được trong script và CI.</p>
+  <div class="code" data-lang="bash · scripts/run_and_triage.sh"><pre>#!/usr/bin/env bash
+set -o pipefail
+mkdir -p logs
+if ! make pipeline 2&gt;&amp;1 | tee logs/last_run.log; then
+  tail -n 200 logs/last_run.log | claude -p \
+    "Đây là log pipeline vừa fail. Tóm tắt: bước nào lỗi, nguyên nhân khả dĩ nhất, 3 lệnh để điều tra tiếp. Không sửa file." \
+    &gt; logs/triage_$(date +%F).md
+  exit 1
+fi</pre></div>
+
+  <h2>CI trên GitHub</h2>
+  <div class="code" data-lang="yaml · .github/workflows/ci.yml"><pre>name: ci
+on: [pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run python scripts/generate_seed.py
+      - run: make ingest
+      - run: uv run dbt build --project-dir transform --profiles-dir transform
+      - run: uv run pytest -q</pre></div>
+  <p>Muốn Claude tự review PR trên GitHub, chạy <code>/install-github-app</code> trong Claude Code để cài GitHub App và workflow có sẵn.</p>
+
+  <div class="tasks" data-module="m7">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m7.make"><span><code>make pipeline</code> chạy trọn từ CSV đến marts</span></label>
+    <label class="task"><input type="checkbox" data-id="m7.schedule"><span>Đặt lịch chạy hằng ngày và kiểm tra log sau một lần chạy</span></label>
+    <label class="task"><input type="checkbox" data-id="m7.triage"><span>Làm pipeline fail có chủ đích, đọc file triage do <code>claude -p</code> viết</span></label>
+    <label class="task"><input type="checkbox" data-id="m7.ci"><span>Đẩy repo lên GitHub, CI chạy xanh trên một pull request</span></label>
+  </div>
+</section>
+
+<!-- ============ M8 ============ -->
+<section class="view" id="m8" data-title="Mở rộng Claude: MCP, Skills, Hooks" data-group="module" data-no="M8" data-blurb="Cho Claude truy vấn kho trực tiếp, đóng gói quy trình, tự lint SQL.">
+  <header>
+    <span class="eyebrow">Module 8 · Tuần 4</span>
+    <h1>Mở rộng Claude: MCP, Skills, Hooks</h1>
+    <p class="lede">Bốn cơ chế biến Claude Code từ trợ lý chung thành trợ lý hiểu đúng quy trình dữ liệu của bạn.</p>
+    <div class="meta"><span class="chip">2,5 giờ</span><span class="chip">.claude/</span></div>
+  </header>
+
+  <div class="table-wrap"><table>
+    <tr><th>Cơ chế</th><th>Là gì</th><th>Dùng cho data</th></tr>
+    <tr><td><b>MCP server</b></td><td>Cổng nối Claude với hệ thống ngoài</td><td>Truy vấn DuckDB, Postgres, BigQuery trực tiếp</td></tr>
+    <tr><td><b>Skill</b></td><td>Thư mục hướng dẫn + script Claude tự nạp khi cần</td><td>Quy trình "thêm model dbt mới" chuẩn của team</td></tr>
+    <tr><td><b>Subagent</b></td><td>Trợ lý con có ngữ cảnh và công cụ riêng</td><td>Reviewer SQL chỉ đọc, không sửa</td></tr>
+    <tr><td><b>Hook</b></td><td>Lệnh shell chạy tự động trước/sau mỗi công cụ</td><td>Tự lint file SQL sau mỗi lần sửa</td></tr>
+  </table></div>
+
+  <h2>MCP: Claude truy vấn kho trực tiếp</h2>
+  <div class="code" data-lang="bash"><pre><span class="c"># Ví dụ với server DuckDB của MotherDuck; xem README của server để biết cờ mới nhất</span>
+claude mcp add duckdb -- uvx mcp-server-motherduck --db-path ./warehouse.duckdb
+claude mcp list</pre></div>
+  <div class="note warn"><b>An toàn</b>Với database thật, chỉ kết nối MCP bằng tài khoản <b>read-only</b> và không trỏ vào production. Claude có thể chạy câu lệnh ghi nếu quyền cho phép.</div>
+
+  <h2>Skill: đóng gói quy trình</h2>
+  <div class="code" data-lang="markdown · .claude/skills/new-dbt-model/SKILL.md"><pre>---
+name: new-dbt-model
+description: Tạo model dbt mới theo chuẩn bookshop-data. Dùng khi người dùng muốn thêm bảng staging, intermediate hoặc mart.
+---
+
+1. Hỏi grain của model và lớp (staging/intermediate/marts) nếu chưa rõ.
+2. Tạo file SQL đúng thư mục, theo cấu trúc CTE: source → typed → final.
+3. Thêm khối model vào file _*.yml cùng thư mục: mô tả, test unique + not_null cho khoá.
+4. Chạy `uv run dbt build --select &lt;model&gt; --project-dir transform --profiles-dir transform`.
+5. Báo lại số dòng và kiểm tra grain: count(*) so với count(distinct khoá).</pre></div>
+
+  <h2>Subagent: reviewer SQL</h2>
+  <div class="code" data-lang="markdown · .claude/agents/sql-reviewer.md"><pre>---
+name: sql-reviewer
+description: Review model dbt sau khi chỉnh sửa. Tìm lỗi grain, join nhân dòng, xử lý null, vi phạm quy ước. Chỉ đọc, không sửa.
+tools: Read, Grep, Glob, Bash
+---
+
+Bạn là reviewer SQL khó tính. Với mỗi model được giao:
+- Xác định grain và kiểm chứng bằng query DuckDB
+- Chỉ ra join có thể nhân dòng
+- So với quy ước trong CLAUDE.md
+Trả về danh sách vấn đề theo mức nghiêm trọng, kèm dòng cụ thể.</pre></div>
+
+  <h2>Hook: tự lint SQL sau khi sửa</h2>
+  <div class="code" data-lang="json · .claude/settings.json (thêm vào)"><pre>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": ".claude/hooks/lint_sql.sh" }
+        ]
+      }
+    ]
+  }
+}</pre></div>
+  <div class="code" data-lang="bash · .claude/hooks/lint_sql.sh"><pre>#!/usr/bin/env bash
+<span class="c"># Hook nhận JSON qua stdin; lấy đường dẫn file vừa sửa</span>
+f=$(jq -r '.tool_input.file_path // empty')
+[[ "$f" == *.sql ]] || exit 0
+uv run sqlfluff fix "$f" --dialect duckdb -q || true</pre></div>
+  <p>Nhớ <code>chmod +x .claude/hooks/lint_sql.sh</code>.</p>
+
+  <div class="tasks" data-module="m8">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m8.mcp"><span>Kết nối MCP DuckDB, hỏi Claude "top 5 thành phố theo doanh thu tháng này"</span></label>
+    <label class="task"><input type="checkbox" data-id="m8.skill"><span>Tạo skill <code>new-dbt-model</code> và dùng nó thêm <code>mart_daily_revenue</code></span></label>
+    <label class="task"><input type="checkbox" data-id="m8.agent"><span>Tạo subagent <code>sql-reviewer</code> và cho nó review mart vừa tạo</span></label>
+    <label class="task"><input type="checkbox" data-id="m8.hook"><span>Hook lint chạy tự động khi Claude sửa file .sql</span></label>
+  </div>
+</section>
+
+<!-- ============ M9 ============ -->
+<section class="view" id="m9" data-title="Claude API trong pipeline" data-group="module" data-no="M9" data-blurb="Phân loại đánh giá tiếng Việt bằng structured output, version prompt, Batch API.">
+  <header>
+    <span class="eyebrow">Module 9 · Tuần 4</span>
+    <h1>Claude API trong pipeline</h1>
+    <p class="lede">Đến đây Claude không chỉ viết code cho pipeline mà trở thành một bước <b>trong</b> pipeline: đọc 8.000 đánh giá tiếng Việt và trả về cảm xúc, chủ đề, có phải khiếu nại không, dưới dạng JSON đúng schema.</p>
+    <div class="meta"><span class="chip">3 giờ</span><span class="chip">anthropic SDK · Python</span><span class="chip">Có tốn phí API</span></div>
+  </header>
+
+  <h2>Nguyên tắc kỹ thuật dữ liệu khi dùng LLM</h2>
+  <ul>
+    <li><b>Structured output:</b> ép kết quả theo JSON schema, không parse văn bản tự do.</li>
+    <li><b>Version prompt:</b> lưu <code>prompt_version</code> và <code>model</code> cạnh mỗi kết quả. Đổi prompt thì đổi version và chạy lại có kiểm soát.</li>
+    <li><b>Idempotent:</b> chỉ xử lý review chưa có kết quả cho version hiện tại.</li>
+    <li><b>Đánh giá:</b> gắn nhãn tay 50 review làm "golden set" và đo độ chính xác trước khi chạy hàng loạt.</li>
+    <li><b>Chi phí:</b> thử trên mẫu nhỏ, ước lượng, rồi mới chạy toàn bộ. Khối lượng lớn chạy qua Batch API.</li>
+  </ul>
+
+  <h2>Code tham chiếu</h2>
+  <div class="code" data-lang="python · enrich/classify_reviews.py"><pre>import json
+import anthropic
+import duckdb
+
+MODEL = "claude-opus-5-5"
+PROMPT_VERSION = "v1"
+LIMIT = 50  <span class="c"># bắt đầu nhỏ; tăng dần khi đã đo chất lượng và chi phí</span>
+
+SYSTEM = """Bạn phân loại đánh giá của khách hàng một nhà sách online ở Việt Nam.
+sentiment: cảm xúc tổng thể của người viết.
+topics: mọi chủ đề được nhắc tới. giao_hang = tốc độ, shipper; dong_goi = hộp, bọc sách;
+chat_luong_sach = giấy, in, nội dung; gia = giá, khuyến mãi; cskh = hỗ trợ, đổi trả.
+is_complaint: true nếu khách nêu vấn đề cần cửa hàng xử lý.
+summary: một câu tiếng Việt, tối đa 20 từ."""
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "sentiment": {"type": "string", "enum": ["positive", "neutral", "negative"]},
+        "topics": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["giao_hang", "dong_goi", "chat_luong_sach", "gia", "cskh", "khac"]},
+        },
+        "is_complaint": {"type": "boolean"},
+        "summary": {"type": "string"},
+    },
+    "required": ["sentiment", "topics", "is_complaint", "summary"],
+    "additionalProperties": False,
+}
+
+client = anthropic.Anthropic()  <span class="c"># đọc ANTHROPIC_API_KEY từ môi trường</span>
+con = duckdb.connect("warehouse.duckdb")
+con.execute("CREATE SCHEMA IF NOT EXISTS enrich")
+con.execute("""
+    CREATE TABLE IF NOT EXISTS enrich.review_insights (
+        review_id VARCHAR, prompt_version VARCHAR, model VARCHAR,
+        sentiment VARCHAR, topics VARCHAR[], is_complaint BOOLEAN, summary VARCHAR,
+        input_tokens INTEGER, output_tokens INTEGER,
+        processed_at TIMESTAMP DEFAULT current_timestamp,
+        PRIMARY KEY (review_id, prompt_version)
+    )""")
+
+todo = con.execute("""
+    SELECT r.review_id, r.review_text
+    FROM main_staging.stg_reviews r
+    ANTI JOIN enrich.review_insights i
+      ON i.review_id = r.review_id AND i.prompt_version = ?
+    WHERE r.review_text IS NOT NULL AND trim(r.review_text) &lt;&gt; ''
+    LIMIT ?""", [PROMPT_VERSION, LIMIT]).fetchall()
+
+for review_id, text in todo:
+    resp = client.messages.create(
+        model=MODEL,
+        max_tokens=2048,
+        system=SYSTEM,
+        messages=[{"role": "user", "content": f"&lt;review&gt;{text}&lt;/review&gt;"}],
+        output_config={
+            "effort": "low",
+            "format": {"type": "json_schema", "schema": SCHEMA},
+        },
+    )
+    if resp.stop_reason != "end_turn":
+        print(f"bỏ qua {review_id}: stop_reason={resp.stop_reason}")
+        continue
+    data = json.loads(next(b.text for b in resp.content if b.type == "text"))
+    con.execute(
+        "INSERT INTO enrich.review_insights VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, DEFAULT)",
+        [review_id, PROMPT_VERSION, MODEL, data["sentiment"], data["topics"],
+         data["is_complaint"], data["summary"],
+         resp.usage.input_tokens, resp.usage.output_tokens],
+    )
+    print(review_id, data["sentiment"], data["topics"])</pre></div>
+
+  <div class="note tip"><b>Đọc kỹ đoạn code</b><code>effort: "low"</code> vì phân loại là việc đơn giản, giúp tiết kiệm token. Kiểm tra <code>stop_reason</code> trước khi đọc nội dung: khi bị cắt (<code>max_tokens</code>) hoặc từ chối (<code>refusal</code>) thì không có JSON hợp lệ. <code>ANTI JOIN</code> làm cho script chạy lại không xử lý trùng.</div>
+
+  <h2>Ước lượng chi phí</h2>
+  <p>Claude Opus 5.5 có giá $4 cho mỗi triệu token đầu vào và $20 cho mỗi triệu token đầu ra. Giả sử mỗi review tốn khoảng 400 token vào và 150 token ra:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Khối lượng</th><th>Token vào</th><th>Token ra</th><th>Ước tính</th><th>Qua Batch API (−50%)</th></tr>
+    <tr><td>50 review (thử)</td><td>20K</td><td>7,5K</td><td>≈ $0,23</td><td>≈ $0,12</td></tr>
+    <tr><td>8.000 review</td><td>3,2M</td><td>1,2M</td><td>≈ $36,8</td><td>≈ $18,4</td></tr>
+  </table></div>
+  <p>Đây chỉ là ước lượng thô. Lấy số thật từ cột <code>input_tokens</code>, <code>output_tokens</code> sau lần chạy 50 review, rồi tính lại. Bạn có thể thử thêm <code>claude-haiku-5-5</code> (rẻ hơn nhiều) và so độ chính xác trên golden set để tự quyết model nào đủ tốt.</p>
+
+  <h2>Chạy hàng loạt bằng Batch API</h2>
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>Viết enrich/classify_reviews_batch.py dùng Message Batches API của anthropic SDK: gửi toàn bộ review chưa xử lý (custom_id = review_id) với cùng system prompt và output_config như classify_reviews.py, lưu batch_id vào enrich._batches, có lệnh riêng để poll trạng thái và ghi kết quả vào enrich.review_insights. Kết quả về không theo thứ tự, phải khớp theo custom_id. Review lỗi hoặc hết hạn thì ghi log để chạy lại.</pre></div>
+
+  <h2>Đánh giá chất lượng</h2>
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu</span></div><pre>Lấy ngẫu nhiên 50 review (seed 7) ra docs/golden_reviews.csv với cột trống để mình tự gắn nhãn sentiment, topics, is_complaint. Sau khi mình gắn xong, viết scripts/eval_reviews.py so sánh với enrich.review_insights cho prompt_version hiện tại: accuracy của sentiment, precision/recall của is_complaint, và liệt kê các ca sai để mình đọc.</pre></div>
+
+  <div class="note warn"><b>Bảo mật</b>Đặt <code>ANTHROPIC_API_KEY</code> trong biến môi trường hoặc <code>.env</code> (đã nằm trong .gitignore và bị deny trong settings). Không bao giờ dán key vào prompt hay commit lên git.</div>
+
+  <div class="tasks" data-module="m9">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m9.key"><span>Có API key trong biến môi trường, gọi thử một request thành công</span></label>
+    <label class="task"><input type="checkbox" data-id="m9.run50"><span>Phân loại 50 review, kiểm tra kết quả trong <code>enrich.review_insights</code></span></label>
+    <label class="task"><input type="checkbox" data-id="m9.golden"><span>Tự gắn nhãn golden set 50 review và đo accuracy</span></label>
+    <label class="task"><input type="checkbox" data-id="m9.v2"><span>Sửa prompt thành <code>v2</code> dựa trên các ca sai, đo lại và so với v1</span></label>
+    <label class="task"><input type="checkbox" data-id="m9.cost"><span>Tính chi phí thật từ cột token và quyết định có chạy toàn bộ bằng Batch API</span></label>
+  </div>
+</section>
+
+<!-- ============ M10 ============ -->
+<section class="view" id="m10" data-title="Capstone: hoàn thiện dự án" data-group="module" data-no="M10" data-blurb="Mart cảm xúc theo tháng, dashboard, README và tự đánh giá.">
+  <header>
+    <span class="eyebrow">Module 10 · Tuần 4</span>
+    <h1>Capstone: hoàn thiện dự án</h1>
+    <p class="lede">Ghép mọi thứ thành một sản phẩm dữ liệu trả lời được câu hỏi kinh doanh: "Khiếu nại về giao hàng có làm giảm doanh thu ở thành phố đó không?"</p>
+    <div class="meta"><span class="chip">4–6 giờ</span><span class="chip">Tổng hợp</span></div>
+  </header>
+
+  <h2>Yêu cầu</h2>
+  <ol>
+    <li>Model dbt <code>mart_city_month</code>: theo thành phố và tháng có doanh thu, số đơn, tỉ lệ review tiêu cực, số khiếu nại theo chủ đề. Nguồn là <code>enrich.review_insights</code> được khai báo làm dbt source.</li>
+    <li>Dashboard đơn giản (Streamlit, Evidence hoặc một trang HTML) đọc từ mart này.</li>
+    <li>README: sơ đồ pipeline, cách chạy, quyết định thiết kế và đánh đổi.</li>
+    <li>Toàn bộ chạy bằng <code>make pipeline</code>, CI xanh.</li>
+  </ol>
+
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu · plan mode</span></div><pre>Mục tiêu capstone: trả lời "khiếu nại về giao hàng có tương quan với doanh thu theo thành phố không". Đọc toàn bộ repo, lên kế hoạch: model dbt cần thêm (nêu grain), test đi kèm, dashboard gồm những biểu đồ gì, và thứ tự làm. Liệt kê rủi ro (ví dụ: review ít ở thành phố nhỏ). Chưa viết code.</pre></div>
+
+  <div class="prompt"><div class="prompt-head"><span>Prompt mẫu · tự đánh giá</span></div><pre>Đóng vai senior data engineer phỏng vấn mình về dự án này. Hỏi lần lượt 8 câu về thiết kế (idempotency, grain, test, xử lý lỗi, chi phí LLM, mở rộng lên 100 lần dữ liệu). Mỗi lần chỉ hỏi một câu, đợi mình trả lời, nhận xét thẳng thắn rồi mới hỏi tiếp.</pre></div>
+
+  <div class="tasks" data-module="m10">
+    <div class="tasks-head"><h2>Checklist</h2><span class="tasks-count"></span></div>
+    <label class="task"><input type="checkbox" data-id="m10.mart"><span><code>mart_city_month</code> có test và build xanh</span></label>
+    <label class="task"><input type="checkbox" data-id="m10.dash"><span>Dashboard trả lời được câu hỏi kinh doanh</span></label>
+    <label class="task"><input type="checkbox" data-id="m10.readme"><span>README có sơ đồ, cách chạy, quyết định thiết kế</span></label>
+    <label class="task"><input type="checkbox" data-id="m10.e2e"><span>Xoá <code>warehouse.duckdb</code>, chạy <code>make pipeline</code> từ đầu thành công</span></label>
+    <label class="task"><input type="checkbox" data-id="m10.interview"><span>Hoàn thành buổi phỏng vấn thử 8 câu với Claude</span></label>
+  </div>
+</section>
+
+<!-- ============ CHEATSHEET ============ -->
+<section class="view" id="cheatsheet" data-title="Sổ tay prompt" data-group="ref" data-no="¶">
+  <header>
+    <span class="eyebrow">Tra cứu</span>
+    <h1>Sổ tay prompt cho data engineer</h1>
+    <p class="lede">Các khuôn prompt dùng lại được. Thay phần trong ngoặc nhọn bằng ngữ cảnh của bạn.</p>
+  </header>
+
+  <h3>Hiểu một bảng lạ</h3>
+  <div class="prompt"><div class="prompt-head"><span>Prompt</span></div><pre>Khám phá bảng {schema.table}: grain là gì, khoá chính ứng viên (kiểm chứng bằng count distinct), cột nào nhiều null, giá trị bất thường. Mỗi nhận định kèm query đã chạy.</pre></div>
+
+  <h3>Viết SQL từ câu hỏi kinh doanh</h3>
+  <div class="prompt"><div class="prompt-head"><span>Prompt</span></div><pre>Câu hỏi: {câu hỏi}. Trước khi viết SQL, nêu: bảng nào dùng, grain kết quả, định nghĩa từng chỉ số, giả định. Sau đó viết query, chạy, và kiểm tra chéo tổng bằng một cách tính khác.</pre></div>
+
+  <h3>Tìm nguyên nhân số liệu lệch</h3>
+  <div class="prompt"><div class="prompt-head"><span>Prompt</span></div><pre>{chỉ số} ở {bảng A} là {x} nhưng ở {bảng B} là {y}. Truy ngược lineage từng bước, so số dòng và tổng ở mỗi bước để tìm chỗ bắt đầu lệch. Báo cáo bước đầu tiên lệch và lý do.</pre></div>
+
+  <h3>Refactor an toàn</h3>
+  <div class="prompt"><div class="prompt-head"><span>Prompt</span></div><pre>Refactor {model} để {mục tiêu}. Trước khi sửa, lưu kết quả hiện tại vào bảng tạm. Sau khi sửa, chứng minh output giống hệt bằng EXCEPT hai chiều (0 dòng khác biệt).</pre></div>
+
+  <h3>Viết tài liệu</h3>
+  <div class="prompt"><div class="prompt-head"><span>Prompt</span></div><pre>Viết description cho mọi model và cột trong {thư mục} vào file yml tương ứng. Dựa trên SQL thật, không đoán. Cột nào không rõ ý nghĩa thì để TODO và liệt kê cho mình.</pre></div>
+
+  <h3>Học một khái niệm</h3>
+  <div class="prompt"><div class="prompt-head"><span>Prompt</span></div><pre>Giải thích {khái niệm, ví dụ: slowly changing dimension type 2} bằng ví dụ trên dữ liệu bookshop của mình. Viết một model dbt nhỏ minh hoạ, chạy nó, và hỏi mình 3 câu để kiểm tra mình đã hiểu.</pre></div>
+
+  <h2>Lệnh Claude Code hay dùng</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Lệnh</th><th>Tác dụng</th></tr>
+    <tr><td><code>/init</code></td><td>Soạn CLAUDE.md từ repo hiện tại</td></tr>
+    <tr><td><code>/clear</code></td><td>Xoá ngữ cảnh, bắt đầu việc mới</td></tr>
+    <tr><td><code>/compact</code></td><td>Tóm tắt phiên dài để giải phóng ngữ cảnh</td></tr>
+    <tr><td><code>/mcp</code></td><td>Xem trạng thái các MCP server</td></tr>
+    <tr><td><code>/agents</code></td><td>Quản lý subagent</td></tr>
+    <tr><td><code>Shift+Tab</code></td><td>Đổi chế độ quyền, gồm plan mode (terminal)</td></tr>
+    <tr><td><code>claude -p "..."</code></td><td>Chạy một prompt không tương tác, dùng trong script</td></tr>
+    <tr><td><code>claude --continue</code></td><td>Tiếp tục phiên gần nhất</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ SAFETY ============ -->
+<section class="view" id="safety" data-title="Nguyên tắc an toàn" data-group="ref" data-no="!">
+  <header>
+    <span class="eyebrow">Tra cứu</span>
+    <h1>Nguyên tắc an toàn khi dùng AI với dữ liệu</h1>
+    <p class="lede">Với dữ liệu thật ở công ty, những nguyên tắc này quan trọng hơn mọi mẹo prompt.</p>
+  </header>
+  <ol>
+    <li><b>Không trỏ vào production khi đang thử nghiệm.</b> Dùng bản sao, dữ liệu mẫu hoặc schema dev.</li>
+    <li><b>Quyền tối thiểu.</b> Tài khoản database cho Claude và MCP chỉ có quyền đọc, trừ khi thật cần.</li>
+    <li><b>Không lộ secret.</b> Key nằm trong biến môi trường; deny <code>Read(./.env)</code>; không dán key vào chat.</li>
+    <li><b>Dữ liệu cá nhân.</b> Kiểm tra chính sách công ty trước khi gửi dữ liệu khách hàng (tên, email, số điện thoại) tới bất kỳ API nào. Ẩn danh hoặc lấy mẫu khi có thể.</li>
+    <li><b>Đọc mọi câu lệnh ghi trước khi duyệt.</b> <code>DELETE</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>rm</code> luôn cần bạn xác nhận.</li>
+    <li><b>Kiểm chứng, không tin.</b> Con số nào quan trọng cũng phải có query chứng minh, và tốt nhất là một cách tính độc lập thứ hai.</li>
+    <li><b>Commit nhỏ, thường xuyên.</b> Mọi thay đổi của Claude đều quay lui được bằng git.</li>
+  </ol>
+</section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var LS_KEY = "de-claude-progress-v1";
+  var state = { done: {}, notes: {}, updatedAt: null };
+  var remoteRef = null, firstSnap = true, writing = false, pending = false, writeTimer = null;
+
+  // ---------- storage helpers ----------
+  function lsLoad() {
+    try { var raw = localStorage.getItem(LS_KEY); if (raw) { var s = JSON.parse(raw); if (s && typeof s === "object") return s; } } catch (e) {}
+    return null;
+  }
+  function lsSave() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+  function normalize(s) {
+    return { done: (s && s.done && typeof s.done === "object") ? Object.assign({}, s.done) : {},
+             notes: (s && s.notes && typeof s.notes === "object") ? Object.assign({}, s.notes) : {},
+             updatedAt: (s && s.updatedAt) || null };
+  }
+  var local = lsLoad(); if (local) state = normalize(local);
+
+  var syncEl = document.getElementById("sync");
+  function setSync(mode) {
+    syncEl.dataset.s = mode;
+    syncEl.textContent = mode === "cloud" ? "Đã lưu vào tài khoản" : mode === "busy" ? "Đang lưu…" : mode === "stale" ? "Chưa kết nối được, đang lưu tạm trên máy" : "Lưu trên trình duyệt này";
+  }
+
+  function persist(delay) {
+    state.updatedAt = new Date().toISOString();
+    lsSave();
+    if (!remoteRef) return;
+    setSync("busy");
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(flush, delay == null ? 400 : delay);
+  }
+  function flush() {
+    if (!remoteRef) return;
+    if (writing) { pending = true; return; }
+    writing = true;
+    var body = JSON.parse(JSON.stringify(state));
+    remoteRef.set(body).then(function () { setSync("cloud"); }, function (e) {
+      if (e && e.code === "unavailable") { setTimeout(function () { pending = true; }, 800 + Math.random() * 800); }
+      setSync("local");
+    }).then(function () {
+      writing = false;
+      if (pending) { pending = false; flush(); }
+    });
+  }
+
+  function initRemote() {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (caps) {
+      var db = caps[0], user = caps[1];
+      if (!db || !user) return null;
+      return user.id().then(function (id) {
+        if (!id) return;
+        remoteRef = db.doc("data/users/" + id + "/progress");
+        setSync("busy");
+        var timer = setTimeout(function () { setSync("stale"); }, 10000);
+        remoteRef.onSnapshot(function (snap) {
+          if (!snap.metadata.fromCache) clearTimeout(timer);
+          if (snap.metadata.hasPendingWrites) return;
+          var remote = snap.exists ? normalize(snap.data()) : null;
+          if (firstSnap) {
+            firstSnap = false;
+            var merged = normalize(state);
+            if (remote) {
+              Object.keys(remote.done).forEach(function (k) { if (!merged.done[k]) merged.done[k] = remote.done[k]; });
+              Object.keys(remote.notes).forEach(function (k) { if (!merged.notes[k]) merged.notes[k] = remote.notes[k]; });
+            }
+            var changed = !remote || JSON.stringify(merged.done) !== JSON.stringify(remote.done) || JSON.stringify(merged.notes) !== JSON.stringify(remote.notes);
+            state = merged; lsSave(); renderAll();
+            if (changed && (Object.keys(merged.done).length || Object.keys(merged.notes).length)) persist(0); else setSync("cloud");
+          } else if (remote && !writing) {
+            state = remote; lsSave(); renderAll(); setSync("cloud");
+          }
+        }, function () { clearTimeout(timer); remoteRef = null; setSync("local"); });
+      });
+    }).catch(function () { setSync("local"); });
+  }
+
+  // ---------- DOM ----------
+  var views = Array.prototype.slice.call(document.querySelectorAll(".view"));
+  var modules = views.filter(function (v) { return v.dataset.group === "module"; });
+  var allTaskIds = [];
+  modules.forEach(function (m) {
+    m.querySelectorAll(".task input").forEach(function (cb) { allTaskIds.push(cb.dataset.id); });
+  });
+
+  function moduleStats(m) {
+    var ids = Array.prototype.map.call(m.querySelectorAll(".task input"), function (cb) { return cb.dataset.id; });
+    var done = ids.filter(function (id) { return !!state.done[id]; }).length;
+    return { done: done, total: ids.length };
+  }
+
+  // nav
+  function navItem(v) {
+    var li = document.createElement("li");
+    var a = document.createElement("a");
+    a.href = "#" + v.id; a.dataset.view = v.id;
+    var no = document.createElement("span"); no.className = "no"; no.textContent = v.dataset.no || "";
+    var t = document.createElement("span"); t.textContent = v.dataset.title;
+    var p = document.createElement("span"); p.className = "pct";
+    a.append(no, t, p); li.append(a); return li;
+  }
+  var navStart = document.getElementById("navStart"), navModules = document.getElementById("navModules"), navRef = document.getElementById("navRef");
+  views.forEach(function (v) {
+    var g = v.dataset.group;
+    (g === "start" ? navStart : g === "module" ? navModules : navRef).append(navItem(v));
+  });
+
+  // module cards on home
+  var cards = document.getElementById("moduleCards");
+  modules.forEach(function (m) {
+    var a = document.createElement("a"); a.className = "card"; a.href = "#" + m.id; a.dataset.view = m.id;
+    var no = document.createElement("span"); no.className = "no"; no.textContent = m.dataset.no;
+    var s = document.createElement("strong"); s.textContent = m.dataset.title;
+    var sm = document.createElement("small"); sm.textContent = m.dataset.blurb || "";
+    var bar = document.createElement("div"); bar.className = "bar"; bar.append(document.createElement("i"));
+    a.append(no, s, sm, bar); cards.append(a);
+  });
+
+  // pager + module footer controls + notes
+  modules.forEach(function (m, i) {
+    var box = m.querySelector(".tasks");
+    var foot = document.createElement("div"); foot.className = "tasks-foot";
+    var stamp = document.createElement("span"); stamp.className = "done-stamp";
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-ghost"; btn.id = "btn-all-" + m.id;
+    btn.addEventListener("click", function () {
+      var st = moduleStats(m); var markAll = st.done < st.total; var now = new Date().toISOString();
+      m.querySelectorAll(".task input").forEach(function (cb) {
+        if (markAll) { if (!state.done[cb.dataset.id]) state.done[cb.dataset.id] = now; } else { delete state.done[cb.dataset.id]; }
+      });
+      persist(); renderAll();
+      if (markAll) toast("Hoàn thành " + m.dataset.no + " · " + m.dataset.title);
+    });
+    foot.append(stamp, btn); box.append(foot);
+
+    var notes = document.createElement("div"); notes.className = "notes";
+    var lab = document.createElement("label"); lab.htmlFor = "notes-" + m.id; lab.textContent = "Ghi chú của bạn cho " + m.dataset.no;
+    var ta = document.createElement("textarea"); ta.id = "notes-" + m.id; ta.placeholder = "Lỗi đã gặp, lệnh hay, câu hỏi còn mở…";
+    var nt; ta.addEventListener("input", function () { state.notes[m.id] = ta.value; clearTimeout(nt); nt = setTimeout(function () { persist(0); }, 900); lsSave(); });
+    notes.append(lab, ta); box.append(notes);
+
+    var pager = document.createElement("nav"); pager.className = "pager"; pager.setAttribute("aria-label", "Chuyển module");
+    var prev = modules[i - 1], next = modules[i + 1];
+    var pa = document.createElement("a"); pa.href = prev ? "#" + prev.id : "#home"; pa.textContent = "← " + (prev ? prev.dataset.no + " " + prev.dataset.title : "Tổng quan");
+    var na = document.createElement("a"); na.href = next ? "#" + next.id : "#cheatsheet"; na.textContent = (next ? next.dataset.no + " " + next.dataset.title : "Sổ tay prompt") + " →";
+    pager.append(pa, na); m.append(pager);
+  });
+
+  // checkbox wiring
+  document.querySelectorAll(".task input").forEach(function (cb) {
+    cb.id = "task-" + cb.dataset.id.replace(/\./g, "-");
+    cb.addEventListener("change", function () {
+      if (cb.checked) state.done[cb.dataset.id] = new Date().toISOString(); else delete state.done[cb.dataset.id];
+      persist(); renderAll();
+      var m = cb.closest(".view"); var st = moduleStats(m);
+      if (cb.checked && st.done === st.total) toast("Xong " + m.dataset.no + ". Sang module tiếp theo nhé!");
+    });
+  });
+
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (e) { return ""; }
+  }
+
+  function renderAll() {
+    document.querySelectorAll(".task input").forEach(function (cb) { cb.checked = !!state.done[cb.dataset.id]; });
+    var totalDone = allTaskIds.filter(function (id) { return !!state.done[id]; }).length;
+    var pct = allTaskIds.length ? Math.round(totalDone / allTaskIds.length * 100) : 0;
+    document.getElementById("overallBar").style.width = pct + "%";
+    document.getElementById("overallNum").textContent = totalDone + "/" + allTaskIds.length + " · " + pct + "%";
+    document.getElementById("railSummaryPct").textContent = pct + "%";
+
+    var firstIncomplete = null;
+    modules.forEach(function (m) {
+      var st = moduleStats(m); var complete = st.total > 0 && st.done === st.total;
+      if (!complete && !firstIncomplete) firstIncomplete = m;
+      var p = st.total ? Math.round(st.done / st.total * 100) : 0;
+      var navA = document.querySelector('.nav a[data-view="' + m.id + '"]');
+      navA.classList.toggle("complete", complete);
+      navA.querySelector(".pct").textContent = complete ? "✓" : (st.done ? st.done + "/" + st.total : "");
+      var card = document.querySelector('.card[data-view="' + m.id + '"]');
+      card.classList.toggle("complete", complete);
+      card.querySelector(".bar > i").style.width = p + "%";
+      m.querySelector(".tasks-count").textContent = st.done + "/" + st.total + " mục";
+      var btn = document.getElementById("btn-all-" + m.id);
+      btn.textContent = complete ? "Bỏ đánh dấu cả module" : "Đánh dấu hoàn thành cả module";
+      btn.setAttribute("aria-pressed", complete ? "true" : "false");
+      var stamp = m.querySelector(".done-stamp");
+      if (complete) {
+        var last = m.querySelectorAll(".task input");
+        var dates = Array.prototype.map.call(last, function (cb) { return state.done[cb.dataset.id]; }).filter(Boolean).sort();
+        stamp.textContent = "Hoàn thành ngày " + fmtDate(dates[dates.length - 1]);
+      } else stamp.textContent = "";
+      var ta = document.getElementById("notes-" + m.id);
+      if (document.activeElement !== ta) ta.value = state.notes[m.id] || "";
+    });
+
+    var rt = document.getElementById("resumeText"), rb = document.getElementById("resumeBtn");
+    if (!firstIncomplete) { rt.textContent = "Bạn đã hoàn thành toàn bộ khoá học. Xem lại Sổ tay prompt hoặc bắt đầu một dự án dữ liệu thật của riêng bạn."; rb.textContent = "Mở Sổ tay prompt →"; rb.href = "#cheatsheet"; }
+    else if (totalDone === 0) { rt.textContent = "Bắt đầu từ Module 0 để cài đặt môi trường."; rb.textContent = "Bắt đầu học →"; rb.href = "#m0"; }
+    else { var st = moduleStats(firstIncomplete); rt.textContent = "Đã xong " + totalDone + "/" + allTaskIds.length + " mục. Đang học: " + firstIncomplete.dataset.no + " · " + firstIncomplete.dataset.title + " (" + st.done + "/" + st.total + ")."; rb.textContent = "Học tiếp →"; rb.href = "#" + firstIncomplete.id; }
+  }
+
+  // ---------- routing ----------
+  var railDetails = document.getElementById("railDetails");
+  var mq = window.matchMedia("(max-width: 860px)");
+  function syncRail() { if (mq.matches) railDetails.open = false; else railDetails.open = true; }
+  syncRail(); if (mq.addEventListener) mq.addEventListener("change", syncRail);
+
+  function route() {
+    var id = (location.hash || "").replace("#", "");
+    var target = document.getElementById(id);
+    if (!target || !target.classList.contains("view")) { target = document.getElementById("home"); }
+    views.forEach(function (v) { v.hidden = v !== target; });
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      if (a.dataset.view === target.id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (mq.matches) railDetails.open = false;
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- copy buttons ----------
+  function addCopy(block, headSel, labelText) {
+    var pre = block.querySelector("pre");
+    var head = block.querySelector(headSel);
+    if (!head) {
+      head = document.createElement("div"); head.className = headSel.slice(1);
+      var lab = document.createElement("span"); lab.textContent = labelText; head.append(lab);
+      block.insertBefore(head, pre);
+    }
+    var b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Sao chép";
+    b.addEventListener("click", function () {
+      var text = pre.innerText.replace(/\n$/, "");
+      function ok() { b.textContent = "Đã chép"; b.classList.add("ok"); setTimeout(function () { b.textContent = "Sao chép"; b.classList.remove("ok"); }, 1500); }
+      function fallback() { var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Đã chọn, nhấn ⌘C"; }
+      try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+    });
+    head.append(b);
+  }
+  document.querySelectorAll(".code").forEach(function (c) { addCopy(c, ".code-head", c.dataset.lang || "code"); });
+  document.querySelectorAll(".prompt").forEach(function (p) { addCopy(p, ".prompt-head", "Prompt"); });
+
+  // ---------- toast ----------
+  var toastEl = document.getElementById("toast"), tt;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { toastEl.classList.remove("show"); }, 2400); }
+
+  renderAll();
+  route();
+  initRemote();
+})();
+</script>
