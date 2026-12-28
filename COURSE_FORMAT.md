@@ -18,6 +18,8 @@ Khung mẫu: `public/seed/course-template.json`. Khoá đầy đủ để tham k
 | `units` | có | danh sách module (`kind: "module"`) và trang tra cứu (`kind: "page"`) theo thứ tự |
 
 ## Trường của unit
+Mục lục tự gom bài theo `eyebrow`: có "Giai đoạn N: Tên" thì gom theo giai đoạn, không thì theo "Tuần N".
+
 `id` (duy nhất trong khoá), `kind`, `no` (nhãn ngắn như M0), `title`, `blurb`, `eyebrow`, `heading`, `ledeHtml`, `chips`, `contentHtml`, `tasks`.
 
 `tasks`: `[{ "id": "m0.viec-1", "html": "..." }]` — `id` phải duy nhất trong cả khoá và **đừng đổi** sau khi đã có người học (tiến độ lưu theo id).
@@ -38,3 +40,4 @@ Sửa xong chạy: `firebase deploy --only hosting,firestore:rules`.
 - `courses/{courseId}` — thông tin khoá + `outline` (mục lục, danh sách task id)
 - `courses/{courseId}/units/{unitId}` — nội dung từng bài
 - `users/{uid}/progress/{courseId}` — `{ done: {taskId: ISO time}, notes: {unitId: text}, updatedAt }`
+- `users/{uid}/prefs/favorites` — `{ courses: [courseId], updatedAt }`

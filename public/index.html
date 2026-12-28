@@ -7,25 +7,23 @@
 <meta name="description" content="Các khoá tự học có checklist và theo dõi tiến độ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/styles.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800..900&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/styles.css?v=7">
 </head>
 <body>
-<div class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#/">Learn <span>·</span> Academy</a>
-    <div class="overall" id="overall" hidden>
-      <div class="bar"><i id="overallBar"></i></div>
-      <span class="overall-num" id="overallNum"></span>
-    </div>
-    <div class="spacer" id="spacer"></div>
-    <span class="sync" id="sync" data-s="local" hidden></span>
-    <a class="toplink" id="adminLink" href="#/admin" hidden>Quản trị</a>
-    <div class="auth" id="auth"></div>
-  </div>
-</div>
-<div id="app"><p class="single loading">Đang tải…</p></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe45c"/><stop offset=".32" stop-color="#ff7a45"/><stop offset=".62" stop-color="#ff3fa4"/><stop offset="1" stop-color="#37d6e6"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7df0e0"/><stop offset=".55" stop-color="#3f9bff"/><stop offset="1" stop-color="#8a5bff"/></linearGradient></defs></svg>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="side" hidden></button>
+  <a class="brand" href="#/">Learn Academy</a>
+  <span class="sync" id="sync" data-s="local" hidden></span>
+  <a class="toplink" id="adminLink" href="#/admin" hidden></a>
+  <div class="auth" id="auth"></div>
+</header>
+<div id="app"><div class="shell" aria-busy="true"><nav class="side" id="side" aria-label="Mục lục"></nav><div class="pane"></div></div></div>
+<div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/app.js?v=4"></script>
+<link rel="modulepreload" href="/icons.js">
+<link rel="modulepreload" href="/art.js">
+<script type="module" src="/app.js?v=8"></script>
 </body>
 </html>
