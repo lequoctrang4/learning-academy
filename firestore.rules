@@ -32,5 +32,14 @@ service cloud.firestore {
         && request.resource.data.done is map
         && request.resource.data.notes is map;
     }
+
+    // Khoá yêu thích: một document "favorites" cho mỗi người, chỉ chính chủ đọc/ghi.
+    match /users/{uid}/prefs/favorites {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['courses', 'updatedAt'])
+        && request.resource.data.courses is list
+        && request.resource.data.courses.size() <= 200;
+    }
   }
 }
